@@ -6,7 +6,7 @@ Map client for the Lupira APIs: a self-hosted basemap with saved places, locatio
 - **`apps/mobile`** — Expo app "Lupira Maps" (Android, `com.lupira.maps`): the map, and the phone's GPS recorder and uploader.
 - **`packages/api`** (`@lupira/maps-api`) — orval client generated from the BFF contract, in `query` (react-query hooks) and `fetch` flavours.
 - **`packages/domain`** (`@lupira/maps-domain`), **`packages/tokens`** (`@lupira/maps-tokens`) — the map's pure rules and visual values; shared rules come from the `@danbro96/lupira-*` platform packages.
-- **`src/LupiraMapsBff`** — .NET 10 BFF. Authentik OIDC (`lupira-maps` client, PKCE), tokens in an HttpOnly cookie session (`__Host-lupira-maps`), YARP proxy to geo-, location-, cal-, contact- and photo-api over an allowlist (`exposed.json`). Mobile clients call it with a bearer (`aud=lupira-maps`); devices post GPS fixes to `/ingest/location` with a device key.
+- **`src/LupiraMapsBff`** — .NET 11 BFF. Authentik OIDC (`lupira-maps` client, PKCE), tokens in an HttpOnly cookie session (`__Host-lupira-maps`), YARP proxy to geo-, location-, cal-, contact- and photo-api over an allowlist (`exposed.json`). Mobile clients call it with a bearer (`aud=lupira-maps`); devices post GPS fixes to `/ingest/location` with a device key.
 - **`openapi/LupiraMapsBff.json`** — the BFF's contract, written by every `dotnet build`.
 
 ## Develop
