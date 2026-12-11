@@ -20,16 +20,14 @@ import TextField from '@mui/material/TextField';
 import Typography from '@mui/material/Typography';
 import Box from '@mui/material/Box';
 import { classifyOrphan, defaultPruneSelection, type OrphanClass } from '@lupira/maps-domain/placeCuration';
-import { useUpdatePlace } from '@lupira/maps-api/query/geo';
+import { usePrunePlaces, useUpdatePlace } from '@lupira/maps-api/query/geo';
 import { PlaceSource, type OrphanCandidateDto, type PlaceDto } from '@lupira/maps-api/models';
 import { plural } from '@danbro96/lupira-domain-core/wording';
 import { GEO_API_BASE_URL } from '../../config';
-import { useInvalidatePlaces } from '../../state/useInvalidate';
 import {
   isLanOnly404,
   useOrphanPlaces,
   usePlaceHistory,
-  usePrune,
   useRegeocode,
   useUnlocatedPlaces,
 } from '../../state/usePlaceCuration';
@@ -70,11 +68,9 @@ function UnlocatedSection({ onHistory }: { onHistory: (p: { id: string; name: st
   });
   const [pinFor, setPinFor] = useState<PlaceDto | null>(null);
   const [coordsFor, setCoordsFor] = useState<PlaceDto | null>(null);
-  const invalidate = useInvalidatePlaces();
   const showSnack = useSnackbar();
   const update = useUpdatePlace({
     mutation: {
-      onSuccess: () => invalidate(),
       onError: (e) => showSnack(errText(e) ?? 'Request failed.'),
     },
   });
@@ -264,7 +260,7 @@ function OrphansSection({ onHistory }: { onHistory: (p: { id: string; name: stri
     setSelected(new Set(defaultPruneSelection(orphans ?? [])));
   }
   const [confirming, setConfirming] = useState(false);
-  const prune = usePrune();
+  const prune = usePrunePlaces();
   const showSnack = useSnackbar();
 
   const toggle = (placeId: string) =>
@@ -277,7 +273,7 @@ function OrphansSection({ onHistory }: { onHistory: (p: { id: string; name: stri
 
   const doPrune = () => {
     setConfirming(false);
-    prune.mutate([...selected], {
+    prune.mutate({ data: { placeIds: [...selected] } }, {
       onSuccess: (results) => {
         const pruned = results.filter((r) => r.status === 'Pruned').length;
         const skipped = results.length - pruned;

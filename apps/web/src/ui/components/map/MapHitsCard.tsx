@@ -6,7 +6,7 @@ import Typography from '@mui/material/Typography';
 import type { MapHit } from '@lupira/maps-domain/mapHits';
 import { describeHit, hitActions, type HitAction } from '@lupira/maps-domain/mapHitLabels';
 import { MAP_COLORS, type MapTheme } from '@danbro96/lupira-tokens-map/map';
-import { usePlaceFromPin } from '../../../state/usePlaces';
+import { useCreatePlaceFromPin } from '@lupira/maps-api/query/geo';
 import { errText } from '../../errText';
 import { useSnackbar } from '@danbro96/lupira-web-mui/SnackbarHost';
 import { WrapRow } from '../WrapRow';
@@ -93,9 +93,9 @@ function HitDetail({ hit, onAction, onOpenPlace }: {
 
 /** An unanchored hotspot can be promoted to a gazetteer place. */
 function SaveHotspot({ hit, onSaved }: { hit: Extract<MapHit, { kind: 'hotspot' }>; onSaved: (placeId: string) => void }) {
-  const create = usePlaceFromPin();
+  const create = useCreatePlaceFromPin();
   const showSnack = useSnackbar();
-  const save = () => create.mutate({ name: hit.label, lat: hit.point.lat, lon: hit.point.lon }, {
+  const save = () => create.mutate({ data: { name: hit.label, latitude: hit.point.lat, longitude: hit.point.lon } }, {
     onSuccess: (place) => {
       if (place.placeId) onSaved(place.placeId);
     },

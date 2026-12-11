@@ -1,12 +1,11 @@
-import { useMutation } from '@tanstack/react-query';
-import { useGetItemsByPlace } from '@lupira/maps-api/query/cal';
+import { useMutation, useQueryClient } from '@tanstack/react-query';
+import { getGetHotspotsQueryKey, useGetItemsByPlace } from '@lupira/maps-api/query/cal';
 import {
-  createPlaceFromPin, deleteSavedPlace, listSavedPlaces, updateSavedPlace, useCreateSavedPlace, useDeleteSavedPlace,
+  createPlaceFromPin, deleteSavedPlace, getSearchPlacesQueryKey, listSavedPlaces, updateSavedPlace, useCreateSavedPlace, useDeleteSavedPlace,
   useGetPlace, useListSavedPlaces, useUpdatePlace, useUpdateSavedPlace,
 } from '@lupira/maps-api/query/geo';
 import type { SavedPlaceDto } from '@lupira/maps-api/models';
 import { findSavedPlace, linkPlan } from '@lupira/maps-domain/savedPlaces';
-import { useInvalidatePlaces } from './useInvalidate';
 
 /** A single gazetteer place with its containment chain (outermost→innermost). */
 export function useGeoPlace(placeId: string | undefined) {
@@ -18,16 +17,6 @@ export function usePlaceItems(placeId: string | undefined) {
   return useGetItemsByPlace(placeId ?? '', { query: { enabled: !!placeId } });
 }
 
-/** The catalog place at a pin: one within the dedupe radius, else a new one (auto-named when `name` is omitted). */
-export function usePlaceFromPin() {
-  const invalidate = useInvalidatePlaces();
-  return useMutation({
-    mutationFn: ({ name, lat, lon }: { name?: string | null; lat: number; lon: number }) =>
-      createPlaceFromPin({ name, latitude: lat, longitude: lon }),
-    onSuccess: () => invalidate(),
-  });
-}
-
 /** A saved place by its own id, else the one labelling a gazetteer place. */
 export function useSavedPlace(ids: { savedPlaceId?: string; placeId?: string }) {
   const q = useListSavedPlaces({ query: { enabled: !!(ids.savedPlaceId || ids.placeId) } });
@@ -37,7 +26,7 @@ export function useSavedPlace(ids: { savedPlaceId?: string; placeId?: string }) 
 /** A raw saved spot becomes a catalog place (matched within the dedupe radius, else created under its label);
  *  `savedPlaceId` is the saved entry labelling it afterwards. */
 export function useLinkSavedToPlace() {
-  const invalidate = useInvalidatePlaces();
+  const queryClient = useQueryClient();
   return useMutation({
     mutationFn: async (saved: SavedPlaceDto): Promise<{ placeId: string; savedPlaceId: string }> => {
       if (saved.latitude == null || saved.longitude == null) throw new Error('The saved place has no coordinates.');
@@ -52,14 +41,16 @@ export function useLinkSavedToPlace() {
       await deleteSavedPlace(saved.id);
       return { placeId: place.placeId, savedPlaceId: plan.into.id };
     },
-    onSuccess: () => invalidate(),
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: getSearchPlacesQueryKey().slice(0, 1) });
+      queryClient.invalidateQueries({ queryKey: getGetHotspotsQueryKey() });
+    },
   });
 }
 
 /** Place and saved-place writes; each refreshes every geo place query. `onError` gets the failure. */
 export function usePlaceEdits(onError: (e: unknown) => void) {
-  const invalidate = useInvalidatePlaces();
-  const mutation = { onSuccess: () => invalidate(), onError };
+  const mutation = { onError };
   return {
     updatePlace: useUpdatePlace({ mutation }),
     createSaved: useCreateSavedPlace({ mutation }),

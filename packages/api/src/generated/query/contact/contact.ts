@@ -5,14 +5,17 @@
  * OpenAPI spec version: v1
  */
 import {
+  matchQuery,
   useMutation,
-  useQuery
+  useQuery,
+  useQueryClient
 } from '@tanstack/react-query';
 import type {
   DataTag,
   DefinedInitialDataOptions,
   DefinedUseQueryResult,
   MutationFunction,
+  MutationFunctionContext,
   QueryClient,
   QueryFunction,
   QueryKey,
@@ -35,7 +38,7 @@ import type {
   SetEntryCodeRequest
 } from '../../models';
 
-import { apiRequest } from '../../../transport';
+import { apiRequest } from '@danbro96/lupira-http/transport';
 
 
 type SecondParameter<T extends (...args: never) => unknown> = Parameters<T>[1];
@@ -105,7 +108,7 @@ export const getMe = async ( options?: Parameters<typeof apiRequest>[1]): Promis
 
 export const getGetMeQueryKey = () => {
     return [
-    `/contact-api/me`
+    'contact-api','me'
     ] as const;
     }
 
@@ -212,7 +215,7 @@ export const searchContacts = async (params?: SearchContactsParams, options?: Pa
 
 export const getSearchContactsQueryKey = (params?: SearchContactsParams,) => {
     return [
-    `/contact-api/contacts`, ...(params ? [params] : [])
+    'contact-api','contacts', ...(params ? [params] : [])
     ] as const;
     }
 
@@ -322,7 +325,7 @@ export const listContactRelations = async (id: string,
 export const getListContactRelationsQueryKey = (id: string,
     params?: ListContactRelationsParams,) => {
     return [
-    `/contact-api/contacts/${id}/relations`, ...(params ? [params] : [])
+    'contact-api','contacts',id,'relations', ...(params ? [params] : [])
     ] as const;
     }
 
@@ -427,7 +430,7 @@ export const listResidencies = async ( options?: Parameters<typeof apiRequest>[1
 
 export const getListResidenciesQueryKey = () => {
     return [
-    `/contact-api/residencies`
+    'contact-api','residencies'
     ] as const;
     }
 
@@ -527,7 +530,7 @@ export const getPlaceEntry = async (placeId: string, options?: Parameters<typeof
 
 export const getGetPlaceEntryQueryKey = (placeId: string,) => {
     return [
-    `/contact-api/places/${placeId}/entry`
+    'contact-api','places',placeId,'entry'
     ] as const;
     }
 
@@ -631,7 +634,7 @@ export const setEntryCode = async (placeId: string,
 export const getSetEntryCodeMutationKey = () => ['setEntryCode'] as const;
 
 export const getSetEntryCodeMutationOptions = <TError = ProblemDetails,
-    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof setEntryCode>>, TError,SetEntryCodeMutationVariables, TContext>, request?: SecondParameter<typeof apiRequest>}
+    TContext = unknown>(queryClient: QueryClient, options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof setEntryCode>>, TError,SetEntryCodeMutationVariables, TContext>, skipInvalidation?: boolean, request?: SecondParameter<typeof apiRequest>}
 ): UseMutationOptions<Awaited<ReturnType<typeof setEntryCode>>, TError,SetEntryCodeMutationVariables, TContext> => {
 
 const mutationKey = getSetEntryCodeMutationKey();
@@ -650,12 +653,17 @@ const {mutation: mutationOptions, request: requestOptions} = options ?
           return  setEntryCode(placeId,codeId,data,requestOptions)
         }
 
+  const onSuccess = (data: Awaited<ReturnType<typeof setEntryCode>>, variables: SetEntryCodeMutationVariables, onMutateResult: TContext, context: MutationFunctionContext) => {
+        if (!options?.skipInvalidation) {
+        queryClient.invalidateQueries({ predicate: (query) => [getGetMeQueryKey(), getSearchContactsQueryKey(), ['contact-api','contacts'], getListResidenciesQueryKey(), ['contact-api','places']].some((queryKey) => matchQuery({ queryKey }, query)) });
+        }
+        mutationOptions?.onSuccess?.(data, variables, onMutateResult, context);
+      };
 
 
 
 
-
-  return  { mutationFn, ...mutationOptions }}
+  return  { ...mutationOptions, mutationFn, onSuccess }}
 
     export type SetEntryCodeMutationResult = NonNullable<Awaited<ReturnType<typeof setEntryCode>>>
     export type SetEntryCodeMutationBody = SetEntryCodeRequest
@@ -664,14 +672,15 @@ const {mutation: mutationOptions, request: requestOptions} = options ?
 
     /** @summary Add or replace a code (the client mints codeId). Needs write on a contact currently living there. */
 export const useSetEntryCode = <TError = ProblemDetails,
-    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof setEntryCode>>, TError,SetEntryCodeMutationVariables, TContext>, request?: SecondParameter<typeof apiRequest>}
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof setEntryCode>>, TError,SetEntryCodeMutationVariables, TContext>, skipInvalidation?: boolean, request?: SecondParameter<typeof apiRequest>}
  , queryClient?: QueryClient): UseMutationResult<
         Awaited<ReturnType<typeof setEntryCode>>,
         TError,
         SetEntryCodeMutationVariables,
         TContext
       > => {
-      return useMutation(getSetEntryCodeMutationOptions(options), queryClient);
+      const backupQueryClient = useQueryClient();
+      return useMutation(getSetEntryCodeMutationOptions(queryClient ?? backupQueryClient, options), queryClient);
     }
     export const getRemoveEntryCodeUrl = (placeId: string,
     codeId: string,) => {
@@ -704,7 +713,7 @@ export const removeEntryCode = async (placeId: string,
 export const getRemoveEntryCodeMutationKey = () => ['removeEntryCode'] as const;
 
 export const getRemoveEntryCodeMutationOptions = <TError = ProblemDetails,
-    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof removeEntryCode>>, TError,RemoveEntryCodeMutationVariables, TContext>, request?: SecondParameter<typeof apiRequest>}
+    TContext = unknown>(queryClient: QueryClient, options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof removeEntryCode>>, TError,RemoveEntryCodeMutationVariables, TContext>, skipInvalidation?: boolean, request?: SecondParameter<typeof apiRequest>}
 ): UseMutationOptions<Awaited<ReturnType<typeof removeEntryCode>>, TError,RemoveEntryCodeMutationVariables, TContext> => {
 
 const mutationKey = getRemoveEntryCodeMutationKey();
@@ -723,12 +732,17 @@ const {mutation: mutationOptions, request: requestOptions} = options ?
           return  removeEntryCode(placeId,codeId,requestOptions)
         }
 
+  const onSuccess = (data: Awaited<ReturnType<typeof removeEntryCode>>, variables: RemoveEntryCodeMutationVariables, onMutateResult: TContext, context: MutationFunctionContext) => {
+        if (!options?.skipInvalidation) {
+        queryClient.invalidateQueries({ predicate: (query) => [getGetMeQueryKey(), getSearchContactsQueryKey(), ['contact-api','contacts'], getListResidenciesQueryKey(), ['contact-api','places']].some((queryKey) => matchQuery({ queryKey }, query)) });
+        }
+        mutationOptions?.onSuccess?.(data, variables, onMutateResult, context);
+      };
 
 
 
 
-
-  return  { mutationFn, ...mutationOptions }}
+  return  { ...mutationOptions, mutationFn, onSuccess }}
 
     export type RemoveEntryCodeMutationResult = NonNullable<Awaited<ReturnType<typeof removeEntryCode>>>
 
@@ -737,12 +751,13 @@ const {mutation: mutationOptions, request: requestOptions} = options ?
 
     /** @summary Remove a code. Needs write on a contact currently living there. */
 export const useRemoveEntryCode = <TError = ProblemDetails,
-    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof removeEntryCode>>, TError,RemoveEntryCodeMutationVariables, TContext>, request?: SecondParameter<typeof apiRequest>}
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof removeEntryCode>>, TError,RemoveEntryCodeMutationVariables, TContext>, skipInvalidation?: boolean, request?: SecondParameter<typeof apiRequest>}
  , queryClient?: QueryClient): UseMutationResult<
         Awaited<ReturnType<typeof removeEntryCode>>,
         TError,
         RemoveEntryCodeMutationVariables,
         TContext
       > => {
-      return useMutation(getRemoveEntryCodeMutationOptions(options), queryClient);
+      const backupQueryClient = useQueryClient();
+      return useMutation(getRemoveEntryCodeMutationOptions(queryClient ?? backupQueryClient, options), queryClient);
     }

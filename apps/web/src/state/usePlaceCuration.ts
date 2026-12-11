@@ -2,14 +2,12 @@ import { useMutation, useQueryClient } from '@tanstack/react-query';
 import { ApiError } from '@danbro96/lupira-http/apiError';
 import {
   getGetPlaceQueryKey,
-  prunePlaces,
   regeocodePlace,
   useFindOrphanPlaces,
   useGetPlaceHistory,
   useSearchPlaces,
 } from '@lupira/maps-api/query/geo';
 import type { PlaceSource } from '@lupira/maps-api/models';
-import { useInvalidatePlaces } from './useInvalidate';
 
 export function useUnlocatedPlaces(filters: { source?: PlaceSource; verified?: boolean }) {
   return useSearchPlaces({ hasCoordinates: false, limit: 200, ...filters });
@@ -30,14 +28,6 @@ export function useRegeocode(force = true) {
   return useMutation({
     mutationFn: ({ id }: { id: string }) => regeocodePlace(id, { force }),
     onSuccess: (place) => queryClient.setQueryData(getGetPlaceQueryKey(place.id), place),
-  });
-}
-
-export function usePrune() {
-  const invalidate = useInvalidatePlaces();
-  return useMutation({
-    mutationFn: (placeIds: string[]) => prunePlaces({ placeIds }),
-    onSuccess: () => invalidate(),
   });
 }
 

@@ -29,7 +29,7 @@ import type {
   SearchItemsParams
 } from '../../models';
 
-import { apiRequest } from '../../../transport';
+import { apiRequest } from '@danbro96/lupira-http/transport';
 
 
 type SecondParameter<T extends (...args: never) => unknown> = Parameters<T>[1];
@@ -79,7 +79,7 @@ export const listContainers = async ( options?: Parameters<typeof apiRequest>[1]
 
 export const getListContainersQueryKey = () => {
     return [
-    `/api/calendars`
+    'api','calendars'
     ] as const;
     }
 
@@ -186,7 +186,7 @@ export const searchItems = async (params?: SearchItemsParams, options?: Paramete
 
 export const getSearchItemsQueryKey = (params?: SearchItemsParams,) => {
     return [
-    `/api/items`, ...(params ? [params] : [])
+    'api','items', ...(params ? [params] : [])
     ] as const;
     }
 
@@ -286,7 +286,7 @@ export const getItem = async (id: string, options?: Parameters<typeof apiRequest
 
 export const getGetItemQueryKey = (id: string,) => {
     return [
-    `/api/items/${id}`
+    'api','items',id
     ] as const;
     }
 
@@ -386,7 +386,7 @@ export const getItemsByPlace = async (placeId: string, options?: Parameters<type
 
 export const getGetItemsByPlaceQueryKey = (placeId: string,) => {
     return [
-    `/api/items/by-place/${placeId}`
+    'api','items','by-place',placeId
     ] as const;
     }
 
@@ -493,7 +493,7 @@ export const getHotspots = async (params?: GetHotspotsParams, options?: Paramete
 
 export const getGetHotspotsQueryKey = (params?: GetHotspotsParams,) => {
     return [
-    `/api/hotspots`, ...(params ? [params] : [])
+    'api','hotspots', ...(params ? [params] : [])
     ] as const;
     }
 

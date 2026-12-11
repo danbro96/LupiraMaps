@@ -5,14 +5,17 @@
  * OpenAPI spec version: v1
  */
 import {
+  matchQuery,
   useMutation,
-  useQuery
+  useQuery,
+  useQueryClient
 } from '@tanstack/react-query';
 import type {
   DataTag,
   DefinedInitialDataOptions,
   DefinedUseQueryResult,
   MutationFunction,
+  MutationFunctionContext,
   QueryClient,
   QueryFunction,
   QueryKey,
@@ -38,7 +41,7 @@ import type {
   TrackPointDto
 } from '../../models';
 
-import { apiRequest } from '../../../transport';
+import { apiRequest } from '@danbro96/lupira-http/transport';
 
 
 type SecondParameter<T extends (...args: never) => unknown> = Parameters<T>[1];
@@ -109,7 +112,7 @@ export const registerDevice = async (registerDeviceRequest: RegisterDeviceReques
 export const getRegisterDeviceMutationKey = () => ['registerDevice'] as const;
 
 export const getRegisterDeviceMutationOptions = <TError = ProblemDetails,
-    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof registerDevice>>, TError,RegisterDeviceMutationVariables, TContext>, request?: SecondParameter<typeof apiRequest>}
+    TContext = unknown>(queryClient: QueryClient, options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof registerDevice>>, TError,RegisterDeviceMutationVariables, TContext>, skipInvalidation?: boolean, request?: SecondParameter<typeof apiRequest>}
 ): UseMutationOptions<Awaited<ReturnType<typeof registerDevice>>, TError,RegisterDeviceMutationVariables, TContext> => {
 
 const mutationKey = getRegisterDeviceMutationKey();
@@ -128,12 +131,17 @@ const {mutation: mutationOptions, request: requestOptions} = options ?
           return  registerDevice(data,requestOptions)
         }
 
+  const onSuccess = (data: Awaited<ReturnType<typeof registerDevice>>, variables: RegisterDeviceMutationVariables, onMutateResult: TContext, context: MutationFunctionContext) => {
+        if (!options?.skipInvalidation) {
+        queryClient.invalidateQueries({ predicate: (query) => [getGetCurrentLocationQueryKey(), getGetThinnedTrackQueryKey(), getListVisitsQueryKey(), getListTripsQueryKey()].some((queryKey) => matchQuery({ queryKey }, query)) });
+        }
+        mutationOptions?.onSuccess?.(data, variables, onMutateResult, context);
+      };
 
 
 
 
-
-  return  { mutationFn, ...mutationOptions }}
+  return  { ...mutationOptions, mutationFn, onSuccess }}
 
     export type RegisterDeviceMutationResult = NonNullable<Awaited<ReturnType<typeof registerDevice>>>
     export type RegisterDeviceMutationBody = RegisterDeviceRequest
@@ -142,14 +150,15 @@ const {mutation: mutationOptions, request: requestOptions} = options ?
 
     /** @summary Register a device; returns the one-time ingest API key. */
 export const useRegisterDevice = <TError = ProblemDetails,
-    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof registerDevice>>, TError,RegisterDeviceMutationVariables, TContext>, request?: SecondParameter<typeof apiRequest>}
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof registerDevice>>, TError,RegisterDeviceMutationVariables, TContext>, skipInvalidation?: boolean, request?: SecondParameter<typeof apiRequest>}
  , queryClient?: QueryClient): UseMutationResult<
         Awaited<ReturnType<typeof registerDevice>>,
         TError,
         RegisterDeviceMutationVariables,
         TContext
       > => {
-      return useMutation(getRegisterDeviceMutationOptions(options), queryClient);
+      const backupQueryClient = useQueryClient();
+      return useMutation(getRegisterDeviceMutationOptions(queryClient ?? backupQueryClient, options), queryClient);
     }
     export const getRetireDeviceUrl = (id: string,) => {
 
@@ -180,7 +189,7 @@ export const retireDevice = async (id: string, options?: Parameters<typeof apiRe
 export const getRetireDeviceMutationKey = () => ['retireDevice'] as const;
 
 export const getRetireDeviceMutationOptions = <TError = ProblemDetails,
-    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof retireDevice>>, TError,RetireDeviceMutationVariables, TContext>, request?: SecondParameter<typeof apiRequest>}
+    TContext = unknown>(queryClient: QueryClient, options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof retireDevice>>, TError,RetireDeviceMutationVariables, TContext>, skipInvalidation?: boolean, request?: SecondParameter<typeof apiRequest>}
 ): UseMutationOptions<Awaited<ReturnType<typeof retireDevice>>, TError,RetireDeviceMutationVariables, TContext> => {
 
 const mutationKey = getRetireDeviceMutationKey();
@@ -199,12 +208,17 @@ const {mutation: mutationOptions, request: requestOptions} = options ?
           return  retireDevice(id,requestOptions)
         }
 
+  const onSuccess = (data: Awaited<ReturnType<typeof retireDevice>>, variables: RetireDeviceMutationVariables, onMutateResult: TContext, context: MutationFunctionContext) => {
+        if (!options?.skipInvalidation) {
+        queryClient.invalidateQueries({ predicate: (query) => [getGetCurrentLocationQueryKey(), getGetThinnedTrackQueryKey(), getListVisitsQueryKey(), getListTripsQueryKey()].some((queryKey) => matchQuery({ queryKey }, query)) });
+        }
+        mutationOptions?.onSuccess?.(data, variables, onMutateResult, context);
+      };
 
 
 
 
-
-  return  { mutationFn, ...mutationOptions }}
+  return  { ...mutationOptions, mutationFn, onSuccess }}
 
     export type RetireDeviceMutationResult = NonNullable<Awaited<ReturnType<typeof retireDevice>>>
 
@@ -213,14 +227,15 @@ const {mutation: mutationOptions, request: requestOptions} = options ?
 
     /** @summary Retire a device (revokes its ingest keys). */
 export const useRetireDevice = <TError = ProblemDetails,
-    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof retireDevice>>, TError,RetireDeviceMutationVariables, TContext>, request?: SecondParameter<typeof apiRequest>}
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof retireDevice>>, TError,RetireDeviceMutationVariables, TContext>, skipInvalidation?: boolean, request?: SecondParameter<typeof apiRequest>}
  , queryClient?: QueryClient): UseMutationResult<
         Awaited<ReturnType<typeof retireDevice>>,
         TError,
         RetireDeviceMutationVariables,
         TContext
       > => {
-      return useMutation(getRetireDeviceMutationOptions(options), queryClient);
+      const backupQueryClient = useQueryClient();
+      return useMutation(getRetireDeviceMutationOptions(queryClient ?? backupQueryClient, options), queryClient);
     }
     export const getGetCurrentLocationUrl = (params?: GetCurrentLocationParams,) => {
   const normalizedParams = new URLSearchParams();
@@ -257,7 +272,7 @@ export const getCurrentLocation = async (params?: GetCurrentLocationParams, opti
 
 export const getGetCurrentLocationQueryKey = (params?: GetCurrentLocationParams,) => {
     return [
-    `/location-api/location/current`, ...(params ? [params] : [])
+    'location-api','location','current', ...(params ? [params] : [])
     ] as const;
     }
 
@@ -364,7 +379,7 @@ export const getThinnedTrack = async (params?: GetThinnedTrackParams, options?: 
 
 export const getGetThinnedTrackQueryKey = (params?: GetThinnedTrackParams,) => {
     return [
-    `/location-api/location/track/thinned`, ...(params ? [params] : [])
+    'location-api','location','track','thinned', ...(params ? [params] : [])
     ] as const;
     }
 
@@ -471,7 +486,7 @@ export const listVisits = async (params?: ListVisitsParams, options?: Parameters
 
 export const getListVisitsQueryKey = (params?: ListVisitsParams,) => {
     return [
-    `/location-api/location/visits`, ...(params ? [params] : [])
+    'location-api','location','visits', ...(params ? [params] : [])
     ] as const;
     }
 
@@ -578,7 +593,7 @@ export const listTrips = async (params?: ListTripsParams, options?: Parameters<t
 
 export const getListTripsQueryKey = (params?: ListTripsParams,) => {
     return [
-    `/location-api/location/trips`, ...(params ? [params] : [])
+    'location-api','location','trips', ...(params ? [params] : [])
     ] as const;
     }
 
@@ -686,7 +701,7 @@ export const purgeLocationHistory = async (params?: PurgeLocationHistoryParams, 
 export const getPurgeLocationHistoryMutationKey = () => ['purgeLocationHistory'] as const;
 
 export const getPurgeLocationHistoryMutationOptions = <TError = ProblemDetails,
-    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof purgeLocationHistory>>, TError,PurgeLocationHistoryMutationVariables, TContext>, request?: SecondParameter<typeof apiRequest>}
+    TContext = unknown>(queryClient: QueryClient, options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof purgeLocationHistory>>, TError,PurgeLocationHistoryMutationVariables, TContext>, skipInvalidation?: boolean, request?: SecondParameter<typeof apiRequest>}
 ): UseMutationOptions<Awaited<ReturnType<typeof purgeLocationHistory>>, TError,PurgeLocationHistoryMutationVariables, TContext> => {
 
 const mutationKey = getPurgeLocationHistoryMutationKey();
@@ -705,12 +720,17 @@ const {mutation: mutationOptions, request: requestOptions} = options ?
           return  purgeLocationHistory(params,requestOptions)
         }
 
+  const onSuccess = (data: Awaited<ReturnType<typeof purgeLocationHistory>>, variables: PurgeLocationHistoryMutationVariables, onMutateResult: TContext, context: MutationFunctionContext) => {
+        if (!options?.skipInvalidation) {
+        queryClient.invalidateQueries({ predicate: (query) => [getGetCurrentLocationQueryKey(), getGetThinnedTrackQueryKey(), getListVisitsQueryKey(), getListTripsQueryKey()].some((queryKey) => matchQuery({ queryKey }, query)) });
+        }
+        mutationOptions?.onSuccess?.(data, variables, onMutateResult, context);
+      };
 
 
 
 
-
-  return  { mutationFn, ...mutationOptions }}
+  return  { ...mutationOptions, mutationFn, onSuccess }}
 
     export type PurgeLocationHistoryMutationResult = NonNullable<Awaited<ReturnType<typeof purgeLocationHistory>>>
 
@@ -719,12 +739,13 @@ const {mutation: mutationOptions, request: requestOptions} = options ?
 
     /** @summary Purge raw fixes + derived docs in a time range (owner erase). */
 export const usePurgeLocationHistory = <TError = ProblemDetails,
-    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof purgeLocationHistory>>, TError,PurgeLocationHistoryMutationVariables, TContext>, request?: SecondParameter<typeof apiRequest>}
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof purgeLocationHistory>>, TError,PurgeLocationHistoryMutationVariables, TContext>, skipInvalidation?: boolean, request?: SecondParameter<typeof apiRequest>}
  , queryClient?: QueryClient): UseMutationResult<
         Awaited<ReturnType<typeof purgeLocationHistory>>,
         TError,
         PurgeLocationHistoryMutationVariables,
         TContext
       > => {
-      return useMutation(getPurgeLocationHistoryMutationOptions(options), queryClient);
+      const backupQueryClient = useQueryClient();
+      return useMutation(getPurgeLocationHistoryMutationOptions(queryClient ?? backupQueryClient, options), queryClient);
     }

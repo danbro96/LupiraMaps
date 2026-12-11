@@ -25,7 +25,7 @@ import type {
   ProblemDetails
 } from '../../models';
 
-import { apiRequest } from '../../../transport';
+import { apiRequest } from '@danbro96/lupira-http/transport';
 
 
 type SecondParameter<T extends (...args: never) => unknown> = Parameters<T>[1];
@@ -82,7 +82,7 @@ export const getPhotoMap = async (params: GetPhotoMapParams, options?: Parameter
 
 export const getGetPhotoMapQueryKey = (params?: GetPhotoMapParams,) => {
     return [
-    `/photo-api/photos/map`, ...(params ? [params] : [])
+    'photo-api','photos','map', ...(params ? [params] : [])
     ] as const;
     }
 
