@@ -5,7 +5,7 @@ import type { FeatureCollection } from 'geojson';
 import { getHotspots } from '@lupira/maps-api/fetch/cal';
 import { getPhotoMap } from '@lupira/maps-api/fetch/photo';
 import type { MapViewport } from '@danbro96/lupira-domain-places/geo';
-import { dayEndIso, dayStartIso } from '@danbro96/lupira-domain-core/time';
+import { dayBounds } from '@danbro96/lupira-domain-core/temporal';
 import {
   EMPTY_FEATURES,
   contactFeatures,
@@ -36,7 +36,11 @@ const NO_EVENTS: EventFeatures = { features: EMPTY_FEATURES, unmappableCount: 0 
 
 /** Event pins over the local days [fromDay, toDay]: one per item and place, at its earliest occurrence in range. */
 export function useEventFeatures(fromDay: string, toDay: string, enabled: boolean): EventFeatures {
-  const occurrencesQ = useOccurrencesBetween(dayStartIso(fromDay), dayEndIso(toDay), enabled);
+  const occurrencesQ = useOccurrencesBetween(
+    dayBounds(Temporal.PlainDate.from(fromDay)).start.toString(),
+    dayBounds(Temporal.PlainDate.from(toDay)).end.toString(),
+    enabled,
+  );
   const occurrences = useMemo(
     () => [...(occurrencesQ.data ?? [])].sort((a, b) => Date.parse(a.start) - Date.parse(b.start)),
     [occurrencesQ.data],

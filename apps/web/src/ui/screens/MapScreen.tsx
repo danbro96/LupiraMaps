@@ -16,7 +16,8 @@ import type { HitAction } from '@lupira/maps-domain/mapHitLabels';
 import { hitsFromFeatures, type MapHit } from '@lupira/maps-domain/mapHits';
 import { CELL_PADDING_PX, PIN_CLUSTERS, TARGET_ZOOM, zoomForSpan } from '@danbro96/lupira-domain-maps/mapZoom';
 import type { QuickPlace } from '@lupira/maps-domain/quickPlaces';
-import { dayEndIso, dayStartIso, ymd } from '@danbro96/lupira-domain-core/time';
+import { ymd } from '@danbro96/lupira-domain-core/time';
+import { dayBounds } from '@danbro96/lupira-domain-core/temporal';
 import { DEFAULT_LAYERS, LAYER_KEYS, isLayerKey, type LayerKey } from '@lupira/maps-tokens/mapLayers';
 import { links } from '../../config/siblings';
 import { readPref, writePref } from '../../state/localPrefs';
@@ -131,8 +132,8 @@ export default function MapScreen() {
   };
 
   // Inclusive local dates → half-open UTC instants for the APIs.
-  const fromIso = dayStartIso(range.fromYmd);
-  const toIso = dayEndIso(range.toYmd);
+  const fromIso = dayBounds(Temporal.PlainDate.from(range.fromYmd)).start.toString();
+  const toIso = dayBounds(Temporal.PlainDate.from(range.toYmd)).end.toString();
 
   const events = useEventFeatures(fromIso, toIso, activeLayers.includes('events'));
   const movement = useMovementFeatures(fromIso, toIso, activeLayers.includes('movement'));
