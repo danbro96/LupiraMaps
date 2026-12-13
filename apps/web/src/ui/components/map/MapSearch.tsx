@@ -34,7 +34,7 @@ export function MapSearch({ onPick }: { onPick: (target: SearchTarget) => void }
   const geocode = (text: string) => {
     setGeocoding(true);
     queryClient
-      .fetchQuery(getForwardGeocodeQueryOptions({ q: text, limit: 1 }, { query: { staleTime: Infinity } }))
+      .query(getForwardGeocodeQueryOptions({ q: text, limit: 1 }, { query: { staleTime: Infinity } }))
       .then(([hit]) => {
         setGeocoding(false);
         if (hit?.latitude != null && hit.longitude != null) {
