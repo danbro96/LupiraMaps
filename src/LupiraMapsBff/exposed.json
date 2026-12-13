@@ -52,8 +52,7 @@
       "GET /location/track/thinned",
       "GET /location/trips",
       "GET /location/visits",
-      "POST /devices",
-      "PUT /devices/{id}/external-id"
+      "POST /devices"
     ],
     "photo-api": [
       "GET /photos/map"

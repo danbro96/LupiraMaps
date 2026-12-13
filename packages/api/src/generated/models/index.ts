@@ -119,7 +119,6 @@ export * from './savedPlaceDto';
 export * from './searchContactsParams';
 export * from './searchItemsParams';
 export * from './searchPlacesParams';
-export * from './setDeviceExternalIdRequest';
 export * from './setEntryCodeRequest';
 export * from './suggestionType';
 export * from './suggestPlacesParams';

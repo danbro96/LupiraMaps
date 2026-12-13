@@ -6,7 +6,6 @@
  */
 import type {
   CurrentFixDto,
-  DeviceDto,
   GetCurrentLocationParams,
   GetThinnedTrackParams,
   ListTripsParams,
@@ -16,7 +15,6 @@ import type {
   PurgeLocationHistoryParams,
   RegisterDeviceRequest,
   RegisterDeviceResponse,
-  SetDeviceExternalIdRequest,
   TrackPointDto
 } from '../../models';
 
@@ -42,12 +40,6 @@ const getHeaders = (...sources: (RequestInit['headers'] | Record<string, string 
   return Object.fromEntries(layers.reverse().flat()) as Extract<RequestInit['headers'], Record<string, unknown>>;
 };
 
-const jsonRequestOptions = <Method extends string>(method: Method, body: unknown, headers: globalThis.Parameters<typeof getHeaders>[number]) => ({
-  method,
-  headers: getHeaders({ 'Content-Type': 'application/json' }, headers),
-  body: JSON.stringify(body),
-});
-
 export const getRegisterDeviceUrl = () => {
 
 
@@ -64,7 +56,9 @@ export const registerDevice = async (registerDeviceRequest: RegisterDeviceReques
   return apiRequest<RegisterDeviceResponse>(getRegisterDeviceUrl(),
   {
     ...options,
-    ...jsonRequestOptions('POST', registerDeviceRequest, options?.headers)
+    method: 'POST',
+    headers: getHeaders({ 'Content-Type': 'application/json' }, options?.headers),
+    body: JSON.stringify(registerDeviceRequest)
   }
 );}
 
@@ -88,28 +82,6 @@ export const retireDevice = async (id: string, options?: Parameters<typeof apiRe
     method: 'DELETE'
 
 
-  }
-);}
-
-
-export const getSetDeviceExternalIdUrl = (id: string,) => {
-
-
-
-
-  return `/location-api/devices/${id}/external-id`
-}
-
-/**
- * @summary Record a device's own stable id, so a registration with it re-keys this device.
- */
-export const setDeviceExternalId = async (id: string,
-    setDeviceExternalIdRequest: SetDeviceExternalIdRequest, options?: Parameters<typeof apiRequest>[1]): Promise<DeviceDto> => {
-
-  return apiRequest<DeviceDto>(getSetDeviceExternalIdUrl(id),
-  {
-    ...options,
-    ...jsonRequestOptions('PUT', setDeviceExternalIdRequest, options?.headers)
   }
 );}
 

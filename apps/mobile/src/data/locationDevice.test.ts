@@ -14,7 +14,7 @@ vi.mock('expo-secure-store', () => ({
     return Promise.resolve();
   }),
 }));
-const api = vi.hoisted(() => ({ registerDevice: vi.fn(), retireDevice: vi.fn(() => Promise.resolve()), setDeviceExternalId: vi.fn() }));
+const api = vi.hoisted(() => ({ registerDevice: vi.fn(), retireDevice: vi.fn(() => Promise.resolve()) }));
 vi.mock('@lupira/maps-api/fetch/location', () => api);
 vi.mock('@danbro96/lupira-expo-diagnostics/log', () => ({ logDebug: vi.fn() }));
 vi.mock('expo-application', () => ({ getAndroidId: () => 'android-1' }));
@@ -26,7 +26,7 @@ vi.mock('./locationQueue', () => ({
   }),
 }));
 
-const { bindExternalId, clearDeviceCredentials, ensureDevice, forgetDevice, loadDevice } = await import('./locationDevice');
+const { clearDeviceCredentials, ensureDevice, forgetDevice, loadDevice } = await import('./locationDevice');
 const db = { exclusive: <T>(fn: (tx: object) => Promise<T>) => fn({}) } as never;
 
 beforeEach(() => {
@@ -34,7 +34,6 @@ beforeEach(() => {
   refuse.clear();
   seqBumps.length = 0;
   api.registerDevice.mockReset();
-  api.setDeviceExternalId.mockReset();
   store.set('lupira.maps.location.deviceId', 'dev-1');
   store.set('lupira.maps.location.apiKey', 'key-1');
 });
@@ -61,11 +60,10 @@ describe('credential deletes', () => {
 describe('ensureDevice', () => {
   beforeEach(() => store.clear());
 
-  it('registers with the Android ID and stores the credentials and the binding', async () => {
+  it('registers with the Android ID and stores the credentials', async () => {
     api.registerDevice.mockResolvedValue({ device: { id: 'dev-2' }, apiKey: 'key-2', keyId: 'k' });
     expect(await ensureDevice(db, 'This phone')).toEqual({ deviceId: 'dev-2', apiKey: 'key-2' });
     expect(api.registerDevice).toHaveBeenCalledWith({ kind: 'Phone', label: 'This phone', externalId: 'android-1' });
-    expect(store.get('lupira.maps.location.externalId')).toBe('android-1');
     expect(seqBumps).toEqual([]);
   });
 
@@ -81,33 +79,5 @@ describe('ensureDevice', () => {
     store.set('lupira.maps.location.apiKey', 'key-1');
     expect(await ensureDevice(db, 'This phone')).toEqual({ deviceId: 'dev-1', apiKey: 'key-1' });
     expect(api.registerDevice).not.toHaveBeenCalled();
-  });
-});
-
-describe('bindExternalId', () => {
-  it('binds an unbound device once', async () => {
-    api.setDeviceExternalId.mockResolvedValue({});
-    await bindExternalId();
-    await bindExternalId();
-    expect(api.setDeviceExternalId).toHaveBeenCalledTimes(1);
-    expect(api.setDeviceExternalId).toHaveBeenCalledWith('dev-1', { externalId: 'android-1' });
-  });
-
-  it('skips without credentials', async () => {
-    store.clear();
-    await bindExternalId();
-    expect(api.setDeviceExternalId).not.toHaveBeenCalled();
-  });
-
-  it('leaves the device unbound when the call fails, so the next start retries', async () => {
-    api.setDeviceExternalId.mockRejectedValue(new Error('offline'));
-    await expect(bindExternalId()).rejects.toThrow('offline');
-    expect(store.has('lupira.maps.location.externalId')).toBe(false);
-  });
-
-  it('is dropped with the credentials', async () => {
-    store.set('lupira.maps.location.externalId', 'android-1');
-    await clearDeviceCredentials();
-    expect(store.has('lupira.maps.location.externalId')).toBe(false);
   });
 });
