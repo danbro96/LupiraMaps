@@ -17,7 +17,7 @@ import { hitsFromFeatures, type MapHit } from '@lupira/maps-domain/mapHits';
 import { CELL_PADDING_PX, PIN_CLUSTERS, TARGET_ZOOM, zoomForSpan } from '@danbro96/lupira-domain-maps/mapZoom';
 import type { QuickPlace } from '@lupira/maps-domain/quickPlaces';
 import { ymd } from '@danbro96/lupira-domain-core/time';
-import { dayBounds } from '@danbro96/lupira-domain-core/temporal';
+import { dayBounds, parseDay } from '@danbro96/lupira-domain-core/temporal';
 import { DEFAULT_LAYERS, LAYER_KEYS, isLayerKey, type LayerKey } from '@lupira/maps-tokens/mapLayers';
 import { links } from '../../config/siblings';
 import { readPref, writePref } from '../../state/localPrefs';
@@ -104,7 +104,7 @@ export default function MapScreen() {
   const range: DateRange = useMemo(() => {
     const from = params.get('from');
     const to = params.get('to');
-    if (from && to) return { fromYmd: from, toYmd: to };
+    if (from && to && parseDay(from) && parseDay(to)) return { fromYmd: from, toYmd: to };
     return presetRange(readPref(RANGE_PREF) ?? DEFAULT_PRESET) ?? presetRange(DEFAULT_PRESET)!;
   }, [params]);
   const setRange = (r: DateRange) => {
