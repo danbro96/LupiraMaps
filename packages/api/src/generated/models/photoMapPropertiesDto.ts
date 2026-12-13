@@ -5,6 +5,7 @@
  * OpenAPI spec version: v1
  */
 import type { AssetKind } from './assetKind';
+import type { LocationCertainty } from './locationCertainty';
 
 /**
  * One photo when the count is 1, else a grid cell drawn as a count bubble.
@@ -18,6 +19,7 @@ export interface PhotoMapPropertiesDto {
   takenAt?: string | null;
   /** @nullable */
   placeLabel?: string | null;
+  locationCertainty?: null | LocationCertainty;
   /**
      * The photo's, or a cell's newest photo's.
      * @nullable

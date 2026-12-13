@@ -6,8 +6,7 @@
  */
 
 export interface PhotoMapPointDto {
-  /** @nullable */
-  type?: string | null;
+  type?: string;
   /** [lon, lat]. */
   coordinates: number[];
 }

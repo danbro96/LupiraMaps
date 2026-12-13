@@ -15,8 +15,10 @@ export interface LocationTripDto {
   endTs: string;
   distanceM: number;
   durationS: number;
-  dominantActivity?: null | MotionActivity;
+  dominantActivity: null | MotionActivity;
+  /** Distance over duration. */
   avgSpeedMps: number;
+  /** Highest trusted GNSS speed. */
   maxSpeedMps: number;
   /**
      * Endpoint visits (when the trip started/ended at a detected stay-point) — lets a client join trips to
@@ -24,7 +26,7 @@ export interface LocationTripDto {
      *             GET /location/track/thinned for [StartTs, EndTs].
      * @nullable
      */
-  fromVisitId?: string | null;
+  fromVisitId: string | null;
   /** @nullable */
-  toVisitId?: string | null;
+  toVisitId: string | null;
 }

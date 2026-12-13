@@ -467,7 +467,7 @@ export const getListVisitsUrl = (params?: ListVisitsParams,) => {
 }
 
 /**
- * @summary Materialized stay-points over a time range.
+ * @summary Materialized stay-points overlapping a time range.
  */
 export const listVisits = async (params?: ListVisitsParams, options?: Parameters<typeof apiRequest>[1]): Promise<LocationVisitDto[]> => {
 
@@ -513,7 +513,7 @@ export type ListVisitsQueryResult = NonNullable<Awaited<ReturnType<typeof listVi
 export type ListVisitsQueryError = ProblemDetails
 
 
-/** @summary Materialized stay-points over a time range. */
+/** @summary Materialized stay-points overlapping a time range. */
 export function useListVisits<TData = Awaited<ReturnType<typeof listVisits>>, TError = ProblemDetails>(
  params: undefined |  ListVisitsParams, options: { query:Partial<UseQueryOptions<Awaited<ReturnType<typeof listVisits>>, TError, TData>> & Pick<
         DefinedInitialDataOptions<
@@ -524,7 +524,7 @@ export function useListVisits<TData = Awaited<ReturnType<typeof listVisits>>, TE
       >, request?: SecondParameter<typeof apiRequest>}
  , queryClient?: QueryClient
   ):  DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
-/** @summary Materialized stay-points over a time range. */
+/** @summary Materialized stay-points overlapping a time range. */
 export function useListVisits<TData = Awaited<ReturnType<typeof listVisits>>, TError = ProblemDetails>(
  params?: ListVisitsParams, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof listVisits>>, TError, TData>> & Pick<
         UndefinedInitialDataOptions<
@@ -535,12 +535,12 @@ export function useListVisits<TData = Awaited<ReturnType<typeof listVisits>>, TE
       >, request?: SecondParameter<typeof apiRequest>}
  , queryClient?: QueryClient
   ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
-/** @summary Materialized stay-points over a time range. */
+/** @summary Materialized stay-points overlapping a time range. */
 export function useListVisits<TData = Awaited<ReturnType<typeof listVisits>>, TError = ProblemDetails>(
  params?: ListVisitsParams, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof listVisits>>, TError, TData>>, request?: SecondParameter<typeof apiRequest>}
  , queryClient?: QueryClient
   ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
-/** @summary Materialized stay-points over a time range. */
+/** @summary Materialized stay-points overlapping a time range. */
 export function useListVisits<TData = Awaited<ReturnType<typeof listVisits>>, TError = ProblemDetails>(
  params?: ListVisitsParams, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof listVisits>>, TError, TData>>, request?: SecondParameter<typeof apiRequest>}
  , queryClient?: QueryClient
@@ -574,7 +574,7 @@ export const getListTripsUrl = (params?: ListTripsParams,) => {
 }
 
 /**
- * @summary Materialized trips over a time range.
+ * @summary Materialized trips overlapping a time range.
  */
 export const listTrips = async (params?: ListTripsParams, options?: Parameters<typeof apiRequest>[1]): Promise<LocationTripDto[]> => {
 
@@ -620,7 +620,7 @@ export type ListTripsQueryResult = NonNullable<Awaited<ReturnType<typeof listTri
 export type ListTripsQueryError = ProblemDetails
 
 
-/** @summary Materialized trips over a time range. */
+/** @summary Materialized trips overlapping a time range. */
 export function useListTrips<TData = Awaited<ReturnType<typeof listTrips>>, TError = ProblemDetails>(
  params: undefined |  ListTripsParams, options: { query:Partial<UseQueryOptions<Awaited<ReturnType<typeof listTrips>>, TError, TData>> & Pick<
         DefinedInitialDataOptions<
@@ -631,7 +631,7 @@ export function useListTrips<TData = Awaited<ReturnType<typeof listTrips>>, TErr
       >, request?: SecondParameter<typeof apiRequest>}
  , queryClient?: QueryClient
   ):  DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
-/** @summary Materialized trips over a time range. */
+/** @summary Materialized trips overlapping a time range. */
 export function useListTrips<TData = Awaited<ReturnType<typeof listTrips>>, TError = ProblemDetails>(
  params?: ListTripsParams, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof listTrips>>, TError, TData>> & Pick<
         UndefinedInitialDataOptions<
@@ -642,12 +642,12 @@ export function useListTrips<TData = Awaited<ReturnType<typeof listTrips>>, TErr
       >, request?: SecondParameter<typeof apiRequest>}
  , queryClient?: QueryClient
   ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
-/** @summary Materialized trips over a time range. */
+/** @summary Materialized trips overlapping a time range. */
 export function useListTrips<TData = Awaited<ReturnType<typeof listTrips>>, TError = ProblemDetails>(
  params?: ListTripsParams, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof listTrips>>, TError, TData>>, request?: SecondParameter<typeof apiRequest>}
  , queryClient?: QueryClient
   ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
-/** @summary Materialized trips over a time range. */
+/** @summary Materialized trips overlapping a time range. */
 export function useListTrips<TData = Awaited<ReturnType<typeof listTrips>>, TError = ProblemDetails>(
  params?: ListTripsParams, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof listTrips>>, TError, TData>>, request?: SecondParameter<typeof apiRequest>}
  , queryClient?: QueryClient

@@ -8,8 +8,7 @@ import type { PhotoMapPointDto } from './photoMapPointDto';
 import type { PhotoMapPropertiesDto } from './photoMapPropertiesDto';
 
 export interface PhotoMapFeatureDto {
-  /** @nullable */
-  type?: string | null;
+  type?: string;
   geometry: PhotoMapPointDto;
   properties: PhotoMapPropertiesDto;
 }

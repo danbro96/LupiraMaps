@@ -183,73 +183,6 @@
             "Bearer": [ ]
           }
         ]
-      },
-      "post": {
-        "tags": [
-          "geo"
-        ],
-        "summary": "Create a user place directly (name + optional coordinates/category).",
-        "operationId": "CreatePlace",
-        "requestBody": {
-          "content": {
-            "application/json": {
-              "schema": {
-                "$ref": "#/components/schemas/CreatePlaceRequest"
-              }
-            }
-          },
-          "required": true
-        },
-        "responses": {
-          "200": {
-            "description": "OK",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/PlaceDto"
-                }
-              }
-            }
-          },
-          "400": {
-            "description": "Bad Request",
-            "content": {
-              "application/problem+json": {
-                "schema": {
-                  "$ref": "#/components/schemas/ProblemDetails"
-                }
-              }
-            }
-          },
-          "401": {
-            "description": "Unauthorized",
-            "content": {
-              "application/problem+json": {
-                "schema": {
-                  "$ref": "#/components/schemas/ProblemDetails"
-                }
-              }
-            }
-          },
-          "500": {
-            "description": "Internal server error",
-            "content": {
-              "application/problem+json": {
-                "schema": {
-                  "$ref": "#/components/schemas/ProblemDetails"
-                }
-              }
-            }
-          }
-        },
-        "security": [
-          {
-            "Cookie": [ ]
-          },
-          {
-            "Bearer": [ ]
-          }
-        ]
       }
     },
     "/geo-api/places/suggest": {
@@ -364,8 +297,8 @@
               }
             }
           },
-          "404": {
-            "description": "Not Found",
+          "401": {
+            "description": "Unauthorized",
             "content": {
               "application/problem+json": {
                 "schema": {
@@ -374,8 +307,8 @@
               }
             }
           },
-          "401": {
-            "description": "Unauthorized",
+          "404": {
+            "description": "Not Found",
             "content": {
               "application/problem+json": {
                 "schema": {
@@ -434,8 +367,8 @@
               }
             }
           },
-          "404": {
-            "description": "Not Found",
+          "401": {
+            "description": "Unauthorized",
             "content": {
               "application/problem+json": {
                 "schema": {
@@ -444,8 +377,8 @@
               }
             }
           },
-          "401": {
-            "description": "Unauthorized",
+          "404": {
+            "description": "Not Found",
             "content": {
               "application/problem+json": {
                 "schema": {
@@ -512,16 +445,6 @@
               }
             }
           },
-          "404": {
-            "description": "Not Found",
-            "content": {
-              "application/problem+json": {
-                "schema": {
-                  "$ref": "#/components/schemas/ProblemDetails"
-                }
-              }
-            }
-          },
           "400": {
             "description": "Bad Request",
             "content": {
@@ -534,6 +457,16 @@
           },
           "401": {
             "description": "Unauthorized",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Not Found",
             "content": {
               "application/problem+json": {
                 "schema": {
@@ -599,16 +532,6 @@
               }
             }
           },
-          "404": {
-            "description": "Not Found",
-            "content": {
-              "application/problem+json": {
-                "schema": {
-                  "$ref": "#/components/schemas/ProblemDetails"
-                }
-              }
-            }
-          },
           "400": {
             "description": "Bad Request",
             "content": {
@@ -621,6 +544,16 @@
           },
           "401": {
             "description": "Unauthorized",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Not Found",
             "content": {
               "application/problem+json": {
                 "schema": {
@@ -930,7 +863,7 @@
         "tags": [
           "geo"
         ],
-        "summary": "Coordinate → label + structured address (cached). precision=Area (default) shares one answer per ~100 m cell; precision=Building per ~11 m cell at building zoom.",
+        "summary": "Coordinate → label + structured address (cached). precision=Area (default) shares one answer per ~100 m cell; precision=Building per ~11 m cell at building zoom. placeId/placeName name the nearest verified gazetteer place within 50 m of the exact point (looked up per request, not cached); with no geocoder answer that place alone answers.",
         "operationId": "ReverseGeocode",
         "parameters": [
           {
@@ -970,8 +903,8 @@
               }
             }
           },
-          "404": {
-            "description": "Not Found",
+          "401": {
+            "description": "Unauthorized",
             "content": {
               "application/problem+json": {
                 "schema": {
@@ -980,8 +913,8 @@
               }
             }
           },
-          "401": {
-            "description": "Unauthorized",
+          "404": {
+            "description": "Not Found",
             "content": {
               "application/problem+json": {
                 "schema": {
@@ -1299,16 +1232,6 @@
               }
             }
           },
-          "404": {
-            "description": "Not Found",
-            "content": {
-              "application/problem+json": {
-                "schema": {
-                  "$ref": "#/components/schemas/ProblemDetails"
-                }
-              }
-            }
-          },
           "400": {
             "description": "Bad Request",
             "content": {
@@ -1321,6 +1244,16 @@
           },
           "401": {
             "description": "Unauthorized",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Not Found",
             "content": {
               "application/problem+json": {
                 "schema": {
@@ -1370,8 +1303,8 @@
           "204": {
             "description": "No Content"
           },
-          "404": {
-            "description": "Not Found",
+          "401": {
+            "description": "Unauthorized",
             "content": {
               "application/problem+json": {
                 "schema": {
@@ -1380,8 +1313,8 @@
               }
             }
           },
-          "401": {
-            "description": "Unauthorized",
+          "404": {
+            "description": "Not Found",
             "content": {
               "application/problem+json": {
                 "schema": {
@@ -1502,16 +1435,6 @@
           "204": {
             "description": "No Content"
           },
-          "404": {
-            "description": "Not Found",
-            "content": {
-              "application/problem+json": {
-                "schema": {
-                  "$ref": "#/components/schemas/ProblemDetails"
-                }
-              }
-            }
-          },
           "400": {
             "description": "Bad Request",
             "content": {
@@ -1524,6 +1447,16 @@
           },
           "401": {
             "description": "Unauthorized",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Not Found",
             "content": {
               "application/problem+json": {
                 "schema": {
@@ -1706,7 +1639,7 @@
         "tags": [
           "location"
         ],
-        "summary": "Materialized stay-points over a time range.",
+        "summary": "Materialized stay-points overlapping a time range.",
         "operationId": "ListVisits",
         "parameters": [
           {
@@ -1776,7 +1709,7 @@
         "tags": [
           "location"
         ],
-        "summary": "Materialized trips over a time range.",
+        "summary": "Materialized trips overlapping a time range.",
         "operationId": "ListTrips",
         "parameters": [
           {
@@ -2092,8 +2025,8 @@
               }
             }
           },
-          "403": {
-            "description": "Forbidden",
+          "401": {
+            "description": "Unauthorized",
             "content": {
               "application/problem+json": {
                 "schema": {
@@ -2102,8 +2035,8 @@
               }
             }
           },
-          "401": {
-            "description": "Unauthorized",
+          "403": {
+            "description": "Forbidden",
             "content": {
               "application/problem+json": {
                 "schema": {
@@ -2162,8 +2095,8 @@
               }
             }
           },
-          "404": {
-            "description": "Not Found",
+          "401": {
+            "description": "Unauthorized",
             "content": {
               "application/problem+json": {
                 "schema": {
@@ -2172,8 +2105,8 @@
               }
             }
           },
-          "401": {
-            "description": "Unauthorized",
+          "404": {
+            "description": "Not Found",
             "content": {
               "application/problem+json": {
                 "schema": {
@@ -2345,8 +2278,8 @@
               }
             }
           },
-          "403": {
-            "description": "Forbidden",
+          "401": {
+            "description": "Unauthorized",
             "content": {
               "application/problem+json": {
                 "schema": {
@@ -2355,8 +2288,8 @@
               }
             }
           },
-          "401": {
-            "description": "Unauthorized",
+          "403": {
+            "description": "Forbidden",
             "content": {
               "application/problem+json": {
                 "schema": {
@@ -2473,8 +2406,8 @@
               }
             }
           },
-          "403": {
-            "description": "Forbidden",
+          "401": {
+            "description": "Unauthorized",
             "content": {
               "application/problem+json": {
                 "schema": {
@@ -2483,8 +2416,8 @@
               }
             }
           },
-          "401": {
-            "description": "Unauthorized",
+          "403": {
+            "description": "Forbidden",
             "content": {
               "application/problem+json": {
                 "schema": {
@@ -2553,8 +2486,8 @@
               }
             }
           },
-          "404": {
-            "description": "Not Found",
+          "401": {
+            "description": "Unauthorized",
             "content": {
               "application/problem+json": {
                 "schema": {
@@ -2573,8 +2506,8 @@
               }
             }
           },
-          "401": {
-            "description": "Unauthorized",
+          "404": {
+            "description": "Not Found",
             "content": {
               "application/problem+json": {
                 "schema": {
@@ -2685,8 +2618,8 @@
               }
             }
           },
-          "404": {
-            "description": "Not Found",
+          "401": {
+            "description": "Unauthorized",
             "content": {
               "application/problem+json": {
                 "schema": {
@@ -2695,8 +2628,8 @@
               }
             }
           },
-          "401": {
-            "description": "Unauthorized",
+          "404": {
+            "description": "Not Found",
             "content": {
               "application/problem+json": {
                 "schema": {
@@ -2774,8 +2707,8 @@
               }
             }
           },
-          "404": {
-            "description": "Not Found",
+          "400": {
+            "description": "Bad Request",
             "content": {
               "application/problem+json": {
                 "schema": {
@@ -2784,8 +2717,8 @@
               }
             }
           },
-          "400": {
-            "description": "Bad Request",
+          "401": {
+            "description": "Unauthorized",
             "content": {
               "application/problem+json": {
                 "schema": {
@@ -2804,8 +2737,8 @@
               }
             }
           },
-          "401": {
-            "description": "Unauthorized",
+          "404": {
+            "description": "Not Found",
             "content": {
               "application/problem+json": {
                 "schema": {
@@ -2871,8 +2804,8 @@
               }
             }
           },
-          "404": {
-            "description": "Not Found",
+          "401": {
+            "description": "Unauthorized",
             "content": {
               "application/problem+json": {
                 "schema": {
@@ -2891,8 +2824,8 @@
               }
             }
           },
-          "401": {
-            "description": "Unauthorized",
+          "404": {
+            "description": "Not Found",
             "content": {
               "application/problem+json": {
                 "schema": {
@@ -3323,6 +3256,17 @@
               }
             ]
           },
+          "color": {
+            "oneOf": [
+              {
+                "type": "null"
+              },
+              {
+                "description": "The item's own colour, the same for every occurrence; null ⇒ it draws in its calendar's colour.",
+                "$ref": "#/components/schemas/ItemColor"
+              }
+            ]
+          },
           "details": {
             "oneOf": [
               {
@@ -3514,6 +3458,17 @@
               }
             ]
           },
+          "color": {
+            "oneOf": [
+              {
+                "type": "null"
+              },
+              {
+                "description": "The item's own colour; null ⇒ it draws in its calendar's colour.",
+                "$ref": "#/components/schemas/ItemColor"
+              }
+            ]
+          },
           "status": {
             "oneOf": [
               {
@@ -3574,6 +3529,17 @@
               }
             ]
           },
+          "holiday": {
+            "oneOf": [
+              {
+                "type": "null"
+              },
+              {
+                "description": "Set only on a holiday: a public holiday (red day) or an eve.",
+                "$ref": "#/components/schemas/HolidayKind"
+              }
+            ]
+          },
           "etag": {
             "type": "string"
           }
@@ -3591,6 +3557,7 @@
           "UserCheckIn",
           "DevOps",
           "FoodPlan",
+          "Holidays",
           "Generic"
         ]
       },
@@ -4069,51 +4036,6 @@
         },
         "description": "Create (or match within 25 m) a place at a dropped pin. The location is the pin itself."
       },
-      "CreatePlaceRequest": {
-        "required": [
-          "name"
-        ],
-        "type": "object",
-        "properties": {
-          "name": {
-            "type": "string"
-          },
-          "kind": {
-            "$ref": "#/components/schemas/PlaceKind"
-          },
-          "category": {
-            "$ref": "#/components/schemas/PlaceCategory"
-          },
-          "latitude": {
-            "type": [
-              "null",
-              "number"
-            ],
-            "format": "double"
-          },
-          "longitude": {
-            "type": [
-              "null",
-              "number"
-            ],
-            "format": "double"
-          },
-          "formattedAddress": {
-            "type": [
-              "null",
-              "string"
-            ]
-          },
-          "withinAreaId": {
-            "type": [
-              "null",
-              "string"
-            ],
-            "format": "uuid"
-          }
-        },
-        "description": "Create a user place directly (name + optional coordinates/category)."
-      },
       "CreateSavedPlaceRequest": {
         "required": [
           "label"
@@ -4422,8 +4344,7 @@
       "GeocodeIntent": {
         "enum": [
           "Search",
-          "Typeahead",
-          null
+          "Typeahead"
         ]
       },
       "GeocodeResultDto": {
@@ -4432,7 +4353,18 @@
           "latitude",
           "longitude",
           "category",
-          "isArea"
+          "countryCode",
+          "country",
+          "region",
+          "locality",
+          "street",
+          "houseNumber",
+          "postcode",
+          "isArea",
+          "osmType",
+          "osmId",
+          "placeId",
+          "placeName"
         ],
         "type": "object",
         "properties": {
@@ -4509,9 +4441,29 @@
               "integer"
             ],
             "format": "int64"
+          },
+          "placeId": {
+            "type": [
+              "null",
+              "string"
+            ],
+            "description": "Reverse only: the nearest verified gazetteer place within 50 m of the queried point.",
+            "format": "uuid"
+          },
+          "placeName": {
+            "type": [
+              "null",
+              "string"
+            ]
           }
         },
         "description": "A geocoding hit — a coordinate + display label + best-effort structured address and category."
+      },
+      "HolidayKind": {
+        "enum": [
+          "PublicHoliday",
+          "Eve"
+        ]
       },
       "HotspotDto": {
         "required": [
@@ -4705,6 +4657,21 @@
         ],
         "description": "What a calendar event is (its semantic identity). Reservation/travel/presence specifics are carried by\n            composable optionals on the item (see ItemDetails), not by this discriminator."
       },
+      "ItemColor": {
+        "enum": [
+          "Red",
+          "Orange",
+          "Yellow",
+          "Green",
+          "Teal",
+          "Blue",
+          "Indigo",
+          "Purple",
+          "Pink",
+          "Brown",
+          "Graphite"
+        ]
+      },
       "ItemDetails": {
         "type": "object",
         "properties": {
@@ -4810,10 +4777,18 @@
           "Tentative",
           "Confirmed",
           "Cancelled"
-        ]
+        ],
+        "description": "Whether an item or occurrence is tentative, confirmed or cancelled."
       },
       "JsonObject": {
         "type": "object"
+      },
+      "LocationCertainty": {
+        "enum": [
+          "Exact",
+          "Likely",
+          "Approximate"
+        ]
       },
       "LocationProvider": {
         "enum": [
@@ -4831,8 +4806,11 @@
           "endTs",
           "distanceM",
           "durationS",
+          "dominantActivity",
           "avgSpeedMps",
-          "maxSpeedMps"
+          "maxSpeedMps",
+          "fromVisitId",
+          "toVisitId"
         ],
         "type": "object",
         "properties": {
@@ -4862,16 +4840,19 @@
                 "type": "null"
               },
               {
+                "description": "Mode covering the most distance, inferred from displacement and GNSS speed.",
                 "$ref": "#/components/schemas/MotionActivity"
               }
             ]
           },
           "avgSpeedMps": {
             "type": "number",
+            "description": "Distance over duration.",
             "format": "double"
           },
           "maxSpeedMps": {
             "type": "number",
+            "description": "Highest trusted GNSS speed.",
             "format": "double"
           },
           "fromVisitId": {
@@ -4900,7 +4881,9 @@
           "lat",
           "lon",
           "radiusM",
-          "sampleCount"
+          "sampleCount",
+          "maxGapS",
+          "placeLabel"
         ],
         "type": "object",
         "properties": {
@@ -4931,6 +4914,11 @@
           "sampleCount": {
             "type": "integer",
             "format": "int32"
+          },
+          "maxGapS": {
+            "type": "number",
+            "description": "Longest stretch between consecutive fixes inside the visit; a long gap means the stay is inferred across\n            missing data.",
+            "format": "double"
           },
           "placeLabel": {
             "type": [
@@ -5020,7 +5008,7 @@
             "format": "uuid"
           }
         },
-        "description": "Ties a projected occurrence back to the entity it was derived from — the birthday occurrence's\n            Guid OccurrenceOrigin.SourceId is the contact whose birthday it is."
+        "description": "Ties a projected occurrence back to the entity it was derived from: Guid OccurrenceOrigin.SourceId is the contact\n            whose birthday it is, the subscription whose read-only feed event it is, or the holiday itself."
       },
       "OccurrenceOverride": {
         "required": [
@@ -5085,7 +5073,9 @@
       },
       "OriginKind": {
         "enum": [
-          "Birthday"
+          "Birthday",
+          "Subscription",
+          "Holiday"
         ],
         "description": "What a read-time-projected occurrence was synthesized from."
       },
@@ -5242,10 +5232,7 @@
         "type": "object",
         "properties": {
           "type": {
-            "type": [
-              "null",
-              "string"
-            ]
+            "type": "string"
           },
           "geometry": {
             "$ref": "#/components/schemas/PhotoMapPointDto"
@@ -5262,10 +5249,7 @@
         "type": "object",
         "properties": {
           "type": {
-            "type": [
-              "null",
-              "string"
-            ]
+            "type": "string"
           },
           "coordinates": {
             "type": "array",
@@ -5317,6 +5301,16 @@
               "string"
             ]
           },
+          "locationCertainty": {
+            "oneOf": [
+              {
+                "type": "null"
+              },
+              {
+                "$ref": "#/components/schemas/LocationCertainty"
+              }
+            ]
+          },
           "thumbUrl": {
             "type": [
               "null",
@@ -5345,10 +5339,7 @@
         "type": "object",
         "properties": {
           "type": {
-            "type": [
-              "null",
-              "string"
-            ]
+            "type": "string"
           },
           "features": {
             "type": "array",
@@ -5975,8 +5966,7 @@
       "ReversePrecision": {
         "enum": [
           "Area",
-          "Building",
-          null
+          "Building"
         ]
       },
       "SavedPlaceDto": {

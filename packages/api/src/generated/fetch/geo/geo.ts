@@ -6,7 +6,6 @@
  */
 import type {
   CreatePlaceFromPinRequest,
-  CreatePlaceRequest,
   CreateSavedPlaceRequest,
   CurationEventDto,
   ForwardGeocodeParams,
@@ -90,27 +89,6 @@ export const searchPlaces = async (params?: SearchPlacesParams, options?: Parame
     method: 'GET'
 
 
-  }
-);}
-
-
-export const getCreatePlaceUrl = () => {
-
-
-
-
-  return `/geo-api/places`
-}
-
-/**
- * @summary Create a user place directly (name + optional coordinates/category).
- */
-export const createPlace = async (createPlaceRequest: CreatePlaceRequest, options?: Parameters<typeof apiRequest>[1]): Promise<PlaceDto> => {
-
-  return apiRequest<PlaceDto>(getCreatePlaceUrl(),
-  {
-    ...options,
-    ...jsonRequestOptions('POST', createPlaceRequest, options?.headers)
   }
 );}
 
@@ -347,7 +325,7 @@ export const getReverseGeocodeUrl = (params: ReverseGeocodeParams,) => {
 }
 
 /**
- * @summary Coordinate → label + structured address (cached). precision=Area (default) shares one answer per ~100 m cell; precision=Building per ~11 m cell at building zoom.
+ * @summary Coordinate → label + structured address (cached). precision=Area (default) shares one answer per ~100 m cell; precision=Building per ~11 m cell at building zoom. placeId/placeName name the nearest verified gazetteer place within 50 m of the exact point (looked up per request, not cached); with no geocoder answer that place alone answers.
  */
 export const reverseGeocode = async (params: ReverseGeocodeParams, options?: Parameters<typeof apiRequest>[1]): Promise<GeocodeResultDto> => {
 

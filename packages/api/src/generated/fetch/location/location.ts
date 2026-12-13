@@ -162,7 +162,7 @@ export const getListVisitsUrl = (params?: ListVisitsParams,) => {
 }
 
 /**
- * @summary Materialized stay-points over a time range.
+ * @summary Materialized stay-points overlapping a time range.
  */
 export const listVisits = async (params?: ListVisitsParams, options?: Parameters<typeof apiRequest>[1]): Promise<LocationVisitDto[]> => {
 
@@ -192,7 +192,7 @@ export const getListTripsUrl = (params?: ListTripsParams,) => {
 }
 
 /**
- * @summary Materialized trips over a time range.
+ * @summary Materialized trips overlapping a time range.
  */
 export const listTrips = async (params?: ListTripsParams, options?: Parameters<typeof apiRequest>[1]): Promise<LocationTripDto[]> => {
 

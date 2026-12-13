@@ -49,15 +49,17 @@ public class AllowlistTests(BffTestFactory factory) : IClassFixture<BffTestFacto
         Assert.Equal("/places/from-pin", (await resp.Content.ReadFromJsonAsync<UpstreamEcho>())!.Path);
     }
 
-    [Fact]
-    public async Task Place_from_geocode_is_404_and_never_forwarded()
+    [Theory]
+    [InlineData("/geo-api/places/from-geocode", "/places/from-geocode")]
+    [InlineData("/geo-api/places", "/places")]
+    public async Task Unlisted_place_creation_is_404_and_never_forwarded(string path, string upstreamPath)
     {
         var client = Client();
         client.DefaultRequestHeaders.Authorization = new AuthenticationHeaderValue("Bearer", BffTestFactory.MintToken());
 
-        var resp = await client.PostAsJsonAsync("/geo-api/places/from-geocode", new { osmType = "way", osmId = 42 });
+        var resp = await client.PostAsJsonAsync(path, new { osmType = "way", osmId = 42 });
         Assert.Equal(HttpStatusCode.NotFound, resp.StatusCode);
-        Assert.DoesNotContain(factory.Upstream.ReceivedPaths, p => p == "/places/from-geocode");
+        Assert.DoesNotContain(factory.Upstream.ReceivedPaths, p => p == upstreamPath);
     }
 
     [Theory]

@@ -16,6 +16,11 @@ export interface LocationVisitDto {
   lon: number;
   radiusM: number;
   sampleCount: number;
+  /**
+     * Longest stretch between consecutive fixes inside the visit; a long gap means the stay is inferred across
+     *             missing data.
+     */
+  maxGapS: number;
   /** @nullable */
-  placeLabel?: string | null;
+  placeLabel: string | null;
 }

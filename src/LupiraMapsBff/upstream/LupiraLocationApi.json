@@ -1,5 +1,5 @@
 {
-  "openapi": "3.1.1",
+  "openapi": "3.2.0",
   "info": {
     "title": "Lupira Location API",
     "description": "Location and presence backend for Lupira. Authenticate with a Bearer token issued by the OIDC provider (Authentik).",
@@ -204,8 +204,8 @@
               }
             }
           },
-          "404": {
-            "description": "Not Found",
+          "400": {
+            "description": "Bad Request",
             "content": {
               "application/problem+json": {
                 "schema": {
@@ -214,8 +214,8 @@
               }
             }
           },
-          "400": {
-            "description": "Bad Request",
+          "401": {
+            "description": "Unauthorized",
             "content": {
               "application/problem+json": {
                 "schema": {
@@ -234,8 +234,8 @@
               }
             }
           },
-          "401": {
-            "description": "Unauthorized",
+          "404": {
+            "description": "Not Found",
             "content": {
               "application/problem+json": {
                 "schema": {
@@ -282,16 +282,6 @@
           "204": {
             "description": "No Content"
           },
-          "404": {
-            "description": "Not Found",
-            "content": {
-              "application/problem+json": {
-                "schema": {
-                  "$ref": "#/components/schemas/ProblemDetails"
-                }
-              }
-            }
-          },
           "400": {
             "description": "Bad Request",
             "content": {
@@ -304,6 +294,16 @@
           },
           "401": {
             "description": "Unauthorized",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Not Found",
             "content": {
               "application/problem+json": {
                 "schema": {
@@ -883,7 +883,7 @@
         "tags": [
           "Location"
         ],
-        "summary": "Coarse place label at a time (synergy-safe — never the raw fix).",
+        "summary": "Coarse place label at a time (synergy-safe — never the raw fix); none when no visit covers it and no fix lies within 30 min.",
         "operationId": "GetLocationAt",
         "parameters": [
           {
@@ -940,7 +940,7 @@
         "tags": [
           "Location"
         ],
-        "summary": "Materialized stay-points over a time range.",
+        "summary": "Materialized stay-points overlapping a time range.",
         "operationId": "ListVisits",
         "parameters": [
           {
@@ -1007,7 +1007,7 @@
         "tags": [
           "Location"
         ],
-        "summary": "Materialized trips over a time range.",
+        "summary": "Materialized trips overlapping a time range.",
         "operationId": "ListTrips",
         "parameters": [
           {
@@ -1074,7 +1074,7 @@
         "tags": [
           "Location"
         ],
-        "summary": "Per-day location rollup.",
+        "summary": "Location rollup for one local calendar day.",
         "operationId": "GetDailySummary",
         "parameters": [
           {
@@ -1621,8 +1621,11 @@
           "endTs",
           "distanceM",
           "durationS",
+          "dominantActivity",
           "avgSpeedMps",
-          "maxSpeedMps"
+          "maxSpeedMps",
+          "fromVisitId",
+          "toVisitId"
         ],
         "type": "object",
         "properties": {
@@ -1652,16 +1655,19 @@
                 "type": "null"
               },
               {
+                "description": "Mode covering the most distance, inferred from displacement and GNSS speed.",
                 "$ref": "#/components/schemas/MotionActivity"
               }
             ]
           },
           "avgSpeedMps": {
             "type": "number",
+            "description": "Distance over duration.",
             "format": "double"
           },
           "maxSpeedMps": {
             "type": "number",
+            "description": "Highest trusted GNSS speed.",
             "format": "double"
           },
           "fromVisitId": {
@@ -1690,7 +1696,9 @@
           "lat",
           "lon",
           "radiusM",
-          "sampleCount"
+          "sampleCount",
+          "maxGapS",
+          "placeLabel"
         ],
         "type": "object",
         "properties": {
@@ -1721,6 +1729,11 @@
           "sampleCount": {
             "type": "integer",
             "format": "int32"
+          },
+          "maxGapS": {
+            "type": "number",
+            "description": "Longest stretch between consecutive fixes inside the visit; a long gap means the stay is inferred across\n            missing data.",
+            "format": "double"
           },
           "placeLabel": {
             "type": [
@@ -1779,9 +1792,13 @@
       "PlaceLabelAtDto": {
         "required": [
           "ts",
+          "label",
           "lat",
           "lon",
-          "source"
+          "source",
+          "fixTs",
+          "radiusM",
+          "maxGapS"
         ],
         "type": "object",
         "properties": {
@@ -1805,6 +1822,30 @@
           },
           "source": {
             "type": "string"
+          },
+          "fixTs": {
+            "type": [
+              "null",
+              "string"
+            ],
+            "description": "Time of the matched fix; when Source is visit, the visit's fix nearest to DateTimeOffset PlaceLabelAtDto.Ts (null once raw fixes age out).",
+            "format": "date-time"
+          },
+          "radiusM": {
+            "type": [
+              "null",
+              "number"
+            ],
+            "description": "Spread of the covering visit's fixes when Source is visit.",
+            "format": "double"
+          },
+          "maxGapS": {
+            "type": [
+              "null",
+              "number"
+            ],
+            "description": "Longest stretch without fixes inside the covering visit when Source is visit; a long gap means the stay\n            is inferred across missing data.",
+            "format": "double"
           }
         },
         "description": "A coarse \"where was I at T\" answer — a place label + coarsened coordinate, never the raw fix. Synergy-safe."
@@ -2047,6 +2088,7 @@
       },
       "VisitedPlaceDto": {
         "required": [
+          "label",
           "lat",
           "lon",
           "minutes"
@@ -2086,9 +2128,6 @@
   },
   "tags": [
     {
-      "name": "Me"
-    },
-    {
       "name": "Devices"
     },
     {
@@ -2096,6 +2135,9 @@
     },
     {
       "name": "Location"
+    },
+    {
+      "name": "Me"
     }
   ]
 }
