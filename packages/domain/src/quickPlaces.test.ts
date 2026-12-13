@@ -2,6 +2,7 @@ import { describe, expect, it } from 'vitest';
 import { nextPlacedEvents, quickPlaces } from './quickPlaces';
 
 const now = new Date('2026-09-30T12:00:00Z');
+const today = Temporal.PlainDate.from('2026-09-30');
 const places = new Map([
   ['home', { name: 'Storgatan 1', kind: 'Address', category: 'Home', latitude: 59.33, longitude: 18.07 }],
   ['office', { name: 'Kontoret', latitude: 59.34, longitude: 18.05 }],
@@ -11,7 +12,7 @@ const places = new Map([
 describe('quickPlaces', () => {
   it('leads with current home then work, then placeable events', () => {
     const chips = quickPlaces({
-      now,
+      today,
       places,
       ownAddresses: [
         { placeId: 'office', type: 'Work' },
@@ -30,7 +31,7 @@ describe('quickPlaces', () => {
 
   it('opens an event chip at the occurrence it shows', () => {
     const chips = quickPlaces({
-      now, places, ownAddresses: [],
+      today, places, ownAddresses: [],
       upcoming: [
         { itemId: 'weekly', title: 'Choir', start: '2026-10-07T18:00:00+02:00', originalStart: '2026-10-07T16:00:00+00:00', placeId: 'venue', color: null },
         { itemId: 'once', title: 'Dinner', start: '2026-10-08T17:00:00Z', placeId: 'office', color: null },
@@ -43,7 +44,7 @@ describe('quickPlaces', () => {
 describe('quickPlaces parents', () => {
   it("puts your parents' home after your own places", () => {
     const chips = quickPlaces({
-      now, places, upcoming: [],
+      today, places, upcoming: [],
       ownAddresses: [{ placeId: 'home', type: 'Home' }],
       parents: [{ placeId: 'office', label: "Parents' home" }],
     });

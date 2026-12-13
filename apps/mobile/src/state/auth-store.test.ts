@@ -20,8 +20,7 @@ vi.mock('expo-secure-store', () => ({
 }));
 vi.mock('expo-auth-session', () => ({}));
 vi.mock('@danbro96/lupira-expo-diagnostics/log', () => ({ logDebug: vi.fn(), detach: vi.fn() }));
-vi.mock('@sentry/react-native', () => ({ setUser: vi.fn() }));
-vi.mock('expo-crypto', () => ({ CryptoDigestAlgorithm: { SHA256: 'SHA-256' }, digestStringAsync: vi.fn(() => Promise.resolve('hash')) }));
+vi.mock('@danbro96/lupira-expo-diagnostics/sentryUser', () => ({ setSentryUser: vi.fn(() => Promise.resolve()) }));
 vi.mock('../data/auth/oidc', () => ({ oidc: { refreshTokens: vi.fn() } }));
 
 const clearCache = vi.fn();
@@ -43,6 +42,7 @@ vi.mock('react-native', () => ({ Platform: { OS: 'android' }, PermissionsAndroid
 let db = openNodeDb();
 vi.mock('../data/db/expoDb', () => ({ getDb: () => Promise.resolve(db) }));
 
+import { setSentryUser } from '@danbro96/lupira-expo-diagnostics/sentryUser';
 import { useAuth } from './auth-store';
 import { useLocationTracking } from './location-tracking-store';
 import { useTrackingStatus } from '../sync/locationTrackingStatus';
@@ -59,6 +59,7 @@ describe('auth store', () => {
   it('persists a session under the lupira.maps.* keys and restores it', async () => {
     await useAuth.getState().setSession({ accessToken: jwt({ email: 'a@test' }), refreshToken: 'rt-1', expiresIn: 3600 });
     expect(store.get('lupira.maps.refreshToken')).toBe('rt-1');
+    expect(setSentryUser).toHaveBeenCalledWith('a@test');
 
     useAuth.setState({ loaded: false, token: null, refreshToken: null, user: null });
     await useAuth.getState().load();

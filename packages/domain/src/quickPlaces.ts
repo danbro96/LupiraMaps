@@ -40,20 +40,20 @@ export type QuickPlace = {
   event?: { itemId: string; title: string | null; start: string; occurrence: string | null; color: string | null };
 };
 
-export function quickPlaces({ ownAddresses, parents = [], places, upcoming, now = new Date() }: {
+export function quickPlaces({ ownAddresses, parents = [], places, upcoming, today }: {
   ownAddresses: readonly { placeId: string; type?: string | null; movedIn?: FuzzyDate | null; movedOut?: FuzzyDate | null }[];
   /** Your parents' homes (`parentsHomes`). */
   parents?: readonly { placeId: string; label: string }[];
   places: ReadonlyMap<string, QuickPlacePlace>;
   upcoming: readonly UpcomingPlacedEvent[];
-  now?: Date;
+  today?: Temporal.PlainDate;
 }): QuickPlace[] {
   const pointOf = (placeId: string): GeoPoint | null => {
     const p = places.get(placeId);
     return p?.latitude != null && p.longitude != null ? { lat: p.latitude, lon: p.longitude } : null;
   };
   const own = ownAddresses
-    .filter((a) => (a.type === 'Home' || a.type === 'Work') && residencyStatus(a.movedIn, a.movedOut, now) === 'active')
+    .filter((a) => (a.type === 'Home' || a.type === 'Work') && residencyStatus(a.movedIn, a.movedOut, today) === 'active')
     .sort((a, b) => (a.type === b.type ? 0 : a.type === 'Home' ? -1 : 1));
   const typeCount = (type: string) => own.filter((a) => a.type === type).length;
 
