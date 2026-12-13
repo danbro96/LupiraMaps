@@ -28,6 +28,7 @@ import type {
 
 import type {
   CurrentFixDto,
+  DeviceDto,
   GetCurrentLocationParams,
   GetThinnedTrackParams,
   ListTripsParams,
@@ -38,6 +39,7 @@ import type {
   PurgeLocationHistoryParams,
   RegisterDeviceRequest,
   RegisterDeviceResponse,
+  SetDeviceExternalIdRequest,
   TrackPointDto
 } from '../../models';
 
@@ -92,7 +94,7 @@ export const getRegisterDeviceUrl = () => {
 }
 
 /**
- * @summary Register a device; returns the one-time ingest API key.
+ * @summary Register a device, or re-key the caller's active device with the same external id; returns the one-time ingest API key.
  */
 export const registerDevice = async (registerDeviceRequest: RegisterDeviceRequest, options?: Parameters<typeof apiRequest>[1]): Promise<RegisterDeviceResponse> => {
 
@@ -148,7 +150,7 @@ const {mutation: mutationOptions, request: requestOptions} = options ?
     export type RegisterDeviceMutationError = ProblemDetails
     export type RegisterDeviceMutationVariables = {data: RegisterDeviceRequest}
 
-    /** @summary Register a device; returns the one-time ingest API key. */
+    /** @summary Register a device, or re-key the caller's active device with the same external id; returns the one-time ingest API key. */
 export const useRegisterDevice = <TError = ProblemDetails,
     TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof registerDevice>>, TError,RegisterDeviceMutationVariables, TContext>, skipInvalidation?: boolean, request?: SecondParameter<typeof apiRequest>}
  , queryClient?: QueryClient): UseMutationResult<
@@ -236,6 +238,84 @@ export const useRetireDevice = <TError = ProblemDetails,
       > => {
       const backupQueryClient = useQueryClient();
       return useMutation(getRetireDeviceMutationOptions(queryClient ?? backupQueryClient, options), queryClient);
+    }
+    export const getSetDeviceExternalIdUrl = (id: string,) => {
+
+
+
+
+  return `/location-api/devices/${id}/external-id`
+}
+
+/**
+ * @summary Record a device's own stable id, so a registration with it re-keys this device.
+ */
+export const setDeviceExternalId = async (id: string,
+    setDeviceExternalIdRequest: SetDeviceExternalIdRequest, options?: Parameters<typeof apiRequest>[1]): Promise<DeviceDto> => {
+
+  return apiRequest<DeviceDto>(getSetDeviceExternalIdUrl(id),
+  {
+    ...options,
+    method: 'PUT',
+    headers: getHeaders({ 'Content-Type': 'application/json' }, options?.headers),
+    body: JSON.stringify(setDeviceExternalIdRequest)
+  }
+);}
+
+
+
+
+
+export const getSetDeviceExternalIdMutationKey = () => ['setDeviceExternalId'] as const;
+
+export const getSetDeviceExternalIdMutationOptions = <TError = ProblemDetails,
+    TContext = unknown>(queryClient: QueryClient, options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof setDeviceExternalId>>, TError,SetDeviceExternalIdMutationVariables, TContext>, skipInvalidation?: boolean, request?: SecondParameter<typeof apiRequest>}
+): UseMutationOptions<Awaited<ReturnType<typeof setDeviceExternalId>>, TError,SetDeviceExternalIdMutationVariables, TContext> => {
+
+const mutationKey = getSetDeviceExternalIdMutationKey();
+const {mutation: mutationOptions, request: requestOptions} = options ?
+      options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey ?
+      options
+      : {...options, mutation: {...options.mutation, mutationKey}}
+      : {mutation: { mutationKey, }, request: undefined};
+
+
+
+
+      const mutationFn: MutationFunction<Awaited<ReturnType<typeof setDeviceExternalId>>, SetDeviceExternalIdMutationVariables> = (props) => {
+          const {id,data} = props ?? {};
+
+          return  setDeviceExternalId(id,data,requestOptions)
+        }
+
+  const onSuccess = (data: Awaited<ReturnType<typeof setDeviceExternalId>>, variables: SetDeviceExternalIdMutationVariables, onMutateResult: TContext, context: MutationFunctionContext) => {
+        if (!options?.skipInvalidation) {
+        queryClient.invalidateQueries({ predicate: (query) => [getGetCurrentLocationQueryKey(), getGetThinnedTrackQueryKey(), getListVisitsQueryKey(), getListTripsQueryKey()].some((queryKey) => matchQuery({ queryKey }, query)) });
+        }
+        mutationOptions?.onSuccess?.(data, variables, onMutateResult, context);
+      };
+
+
+
+
+  return  { ...mutationOptions, mutationFn, onSuccess }}
+
+    export type SetDeviceExternalIdMutationResult = NonNullable<Awaited<ReturnType<typeof setDeviceExternalId>>>
+    export type SetDeviceExternalIdMutationBody = SetDeviceExternalIdRequest
+    export type SetDeviceExternalIdMutationError = ProblemDetails
+    export type SetDeviceExternalIdMutationVariables = {id: string;data: SetDeviceExternalIdRequest}
+
+    /** @summary Record a device's own stable id, so a registration with it re-keys this device. */
+export const useSetDeviceExternalId = <TError = ProblemDetails,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof setDeviceExternalId>>, TError,SetDeviceExternalIdMutationVariables, TContext>, skipInvalidation?: boolean, request?: SecondParameter<typeof apiRequest>}
+ , queryClient?: QueryClient): UseMutationResult<
+        Awaited<ReturnType<typeof setDeviceExternalId>>,
+        TError,
+        SetDeviceExternalIdMutationVariables,
+        TContext
+      > => {
+      const backupQueryClient = useQueryClient();
+      return useMutation(getSetDeviceExternalIdMutationOptions(queryClient ?? backupQueryClient, options), queryClient);
     }
     export const getGetCurrentLocationUrl = (params?: GetCurrentLocationParams,) => {
   const normalizedParams = new URLSearchParams();

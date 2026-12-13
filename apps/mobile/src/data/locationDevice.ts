@@ -1,6 +1,9 @@
+import * as Application from 'expo-application';
 import * as SecureStore from 'expo-secure-store';
 import { logDebug } from '@danbro96/lupira-expo-diagnostics/log';
-import { registerDevice, retireDevice } from '@lupira/maps-api/fetch/location';
+import type { Db } from '@danbro96/lupira-expo-sqlite/types';
+import { registerDevice, retireDevice, setDeviceExternalId } from '@lupira/maps-api/fetch/location';
+import { ensureSeqAbove } from './locationQueue';
 
 /** This phone's identity to LupiraLocationApi. The ingest key is a bearer-equivalent secret shown
  *  exactly once at registration, so it lives in SecureStore — never in SQLite. */
@@ -8,6 +11,7 @@ import { registerDevice, retireDevice } from '@lupira/maps-api/fetch/location';
 const KEYS = {
   deviceId: 'lupira.maps.location.deviceId',
   apiKey: 'lupira.maps.location.apiKey',
+  externalId: 'lupira.maps.location.externalId',
 } as const;
 
 export type LocationDevice = { deviceId: string; apiKey: string };
@@ -20,23 +24,36 @@ export async function loadDevice(): Promise<LocationDevice | null> {
   return deviceId && apiKey ? { deviceId, apiKey } : null;
 }
 
-/** Idempotent: an already-registered phone keeps its credentials. Re-registering would mint a second
- *  device and orphan the first — there is no key-rotation endpoint, so the stored key is the identity. */
-export async function ensureDevice(label: string): Promise<LocationDevice> {
+/** Keyed by the Android ID: a phone that lost its key gets its device back with a fresh one. The seq counter must
+ *  clear the server's high water before the key is stored, or the first receipt would prune unsent fixes. */
+export async function ensureDevice(db: Db, label: string): Promise<LocationDevice> {
   const existing = await loadDevice();
   if (existing) return existing;
 
-  const registered = await registerDevice({ kind: 'Phone', label });
+  const externalId = Application.getAndroidId();
+  const registered = await registerDevice({ kind: 'Phone', label, externalId });
+  const lastSeq = registered.lastSeq;
+  if (lastSeq != null) await db.exclusive((tx) => ensureSeqAbove(tx, lastSeq));
   const device: LocationDevice = { deviceId: registered.device.id, apiKey: registered.apiKey };
   await Promise.all([
     SecureStore.setItemAsync(KEYS.deviceId, device.deviceId),
     SecureStore.setItemAsync(KEYS.apiKey, device.apiKey),
+    SecureStore.setItemAsync(KEYS.externalId, externalId),
   ]);
   return device;
 }
 
-/** Retires the device server-side (revoking its keys) and forgets it locally. One-way: re-enabling
- *  tracking afterwards registers a NEW device id. */
+/** A device registered before the Android ID was sent has none server-side, so losing its key would mint another. */
+export async function bindExternalId(): Promise<void> {
+  const [existing, bound] = await Promise.all([loadDevice(), SecureStore.getItemAsync(KEYS.externalId)]);
+  if (!existing || bound) return;
+  const externalId = Application.getAndroidId();
+  await setDeviceExternalId(existing.deviceId, { externalId });
+  await SecureStore.setItemAsync(KEYS.externalId, externalId);
+}
+
+/** Retires the device server-side (revoking its keys) and forgets it locally. One-way: a retired device is never
+ *  matched again, so re-enabling tracking afterwards registers a NEW device id. */
 export async function forgetDevice(): Promise<void> {
   const existing = await loadDevice();
   if (existing) await retireDevice(existing.deviceId).catch(() => undefined);
@@ -54,6 +71,7 @@ async function deleteCredentials(): Promise<void> {
   const results = await Promise.allSettled([
     SecureStore.deleteItemAsync(KEYS.deviceId),
     SecureStore.deleteItemAsync(KEYS.apiKey),
+    SecureStore.deleteItemAsync(KEYS.externalId),
   ]);
   for (const r of results) {
     if (r.status === 'rejected') logDebug('location', `credential delete refused: ${String(r.reason)}`);

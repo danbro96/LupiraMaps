@@ -7,6 +7,7 @@ import { saveTrackingSettings } from '../data/locationSettings';
 
 const store = new Map<string, string>();
 vi.mock('expo-constants', () => ({ default: { expoConfig: { version: '0.0.0' } } }));
+vi.mock('expo-application', () => ({ getAndroidId: () => 'android-1' }));
 vi.mock('expo-secure-store', () => ({
   getItemAsync: vi.fn((k: string) => Promise.resolve(store.get(k) ?? null)),
   setItemAsync: vi.fn((k: string, v: string) => {

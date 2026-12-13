@@ -4,7 +4,7 @@ import { create } from 'zustand';
 import { getDb } from '../data/db/expoDb';
 import { migrate } from '@danbro96/lupira-expo-sqlite/migrate';
 import { MIGRATIONS } from '../data/db/schema';
-import { clearDeviceCredentials, ensureDevice, forgetDevice, loadDevice } from '../data/locationDevice';
+import { bindExternalId, clearDeviceCredentials, ensureDevice, forgetDevice, loadDevice } from '../data/locationDevice';
 import { clearQueue } from '../data/locationQueue';
 import { defaultTrackingSettings, loadTrackingSettings, saveTrackingSettings, type TrackingSettings } from '../data/locationSettings';
 import { purgeLocationHistory } from '@lupira/maps-api/fetch/location';
@@ -65,6 +65,7 @@ export const useLocationTracking = create<TrackingState & TrackingActions>((set,
       Location.getBackgroundPermissionsAsync().catch(() => ({ granted: false })),
     ]);
     set({ settings, registered: device !== null, backgroundGranted: background.granted, loaded: true });
+    if (device) detach(bindExternalId(), 'location');
     useTrackingStatus.getState().set({ recording: await isRecording() });
     await useTrackingStatus.getState().refresh(db);
   },
@@ -89,10 +90,10 @@ export const useLocationTracking = create<TrackingState & TrackingActions>((set,
     const background = await Location.requestBackgroundPermissionsAsync();
     set({ backgroundGranted: background.granted });
 
-    await ensureDevice(label);
+    const db = await getDb();
+    await ensureDevice(db, label);
     set({ registered: true });
 
-    const db = await getDb();
     const settings = { ...get().settings, enabled: true, paused: false };
     await saveTrackingSettings(db, settings);
     set({ settings });

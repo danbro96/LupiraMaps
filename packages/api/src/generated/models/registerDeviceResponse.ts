@@ -8,10 +8,14 @@ import type { DeviceDto } from './deviceDto';
 
 /**
  * Result of registering a device. string RegisterDeviceResponse.ApiKey is the one-time plaintext ingest credential
- *             (`{keyId:N}.{secret}`) — it is shown only here and never retrievable again; only its hash is stored.
+ *             (`{keyId:N}.{secret}`) — it is shown only here and never retrievable again; only its hash is stored. A registration
+ *             carrying the `ExternalId` of the caller's active device returns that device with a fresh key (its old keys are
+ *             revoked), and new fixes must continue above long? RegisterDeviceResponse.LastSeq.
  */
 export interface RegisterDeviceResponse {
   device: DeviceDto;
   keyId: string;
   apiKey: string;
+  /** @nullable */
+  lastSeq?: number | null;
 }

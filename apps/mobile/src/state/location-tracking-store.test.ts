@@ -13,6 +13,7 @@ vi.mock('expo-location', () => ({
 }));
 let releaseBattery!: (level: number) => void;
 vi.mock('expo-battery', () => ({ getBatteryLevelAsync: () => new Promise((r) => { releaseBattery = r; }) }));
+vi.mock('expo-application', () => ({ getAndroidId: () => 'android-1' }));
 vi.mock('expo-secure-store', () => ({ getItemAsync: () => Promise.resolve(null), deleteItemAsync: () => Promise.resolve() }));
 vi.mock('expo-constants', () => ({ default: { expoConfig: { version: '0.0.0' } } }));
 vi.mock('react-native', () => ({ Platform: { OS: 'android' }, PermissionsAndroid: {} }));

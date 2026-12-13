@@ -8,6 +8,7 @@ const secrets: Record<string, string> = {
   'lupira.maps.location.deviceId': 'dev-1',
   'lupira.maps.location.apiKey': 'key-1',
 };
+vi.mock('expo-application', () => ({ getAndroidId: () => 'android-1' }));
 vi.mock('expo-secure-store', () => ({
   getItemAsync: (k: string) => Promise.resolve(secrets[k] ?? null),
   deleteItemAsync: () => Promise.resolve(),
