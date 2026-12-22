@@ -1,0 +1,4 @@
+import { pure } from '@danbro96/lupira-config-oxlint';
+
+// geojson ships types only, so `import type` from it erases entirely.
+export default pure({ element: 'domain', allowModules: ['geojson', '@danbro96/lupira-domain-*'] });

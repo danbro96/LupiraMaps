@@ -11,7 +11,7 @@
     "sync:maplibre": "lupira-sync-maplibre public/maplibre",
     "preview": "vite preview",
     "typecheck": "tsc -b",
-    "lint": "eslint .",
+    "lint": "oxlint",
     "test": "vitest run",
     "test:watch": "vitest"
   },
@@ -46,7 +46,7 @@
   },
   "devDependencies": {
     "@babel/core": "7.29.7",
-    "@danbro96/lupira-config-eslint": "0.6.0",
+    "@danbro96/lupira-config-oxlint": "0.1.0",
     "@rolldown/plugin-babel": "0.3.2",
     "@tailwindcss/vite": "^4.3.3",
     "@types/node": "^26.6.2",
@@ -54,7 +54,6 @@
     "@types/react-dom": "^19.0.0",
     "@vitejs/plugin-react": "^6.0.2",
     "babel-plugin-react-compiler": "1.0.0",
-    "eslint-plugin-react-hooks": "^7.1.1",
     "tailwindcss": "^4.3.3",
     "vite": "^8.0.16"
   }

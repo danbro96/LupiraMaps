@@ -6,7 +6,7 @@
   "scripts": {
     "gen": "npm run spec && orval",
     "typecheck": "tsc -b",
-    "lint": "eslint .",
+    "lint": "oxlint",
     "test": "vitest run",
     "test:watch": "vitest",
     "spec": "dotnet build ../../src/LupiraMapsBff/LupiraMapsBff.csproj -v q --nologo"
@@ -20,8 +20,8 @@
     "@tanstack/react-query": "^5.107.1"
   },
   "devDependencies": {
-    "@tanstack/react-query": "^5.107.1",
     "@danbro96/lupira-config-orval": "0.1.0",
+    "@tanstack/react-query": "^5.107.1",
     "orval": "8.52.0"
   },
   "dependencies": {

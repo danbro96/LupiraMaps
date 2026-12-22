@@ -8,12 +8,12 @@
   },
   "scripts": {
     "typecheck": "tsc -b",
-    "lint": "eslint .",
+    "lint": "oxlint",
     "test": "vitest run",
     "test:watch": "vitest"
   },
   "devDependencies": {
-    "@danbro96/lupira-config-eslint": "0.6.0",
+    "@danbro96/lupira-config-oxlint": "0.1.0",
     "@types/geojson": "^7946.0.16"
   },
   "dependencies": {
