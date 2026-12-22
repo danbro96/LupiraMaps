@@ -1,8 +1,7 @@
 import type { ItemCategory } from '@lupira/maps-api/models';
 import { ITEM_CATEGORY_ICONS as TOKEN_ITEM_CATEGORY_ICONS, type IconName } from '@lupira/maps-tokens/icons';
-import type { SvgIconComponent } from '@mui/icons-material';
+import type SvgIcon from '@mui/material/SvgIcon';
 import * as Icons from '@danbro96/lupira-web-mui/icons';
-import { HeadingIcon, LocateFixedIcon, LocateIcon } from '../icons';
 
 // Re-typing the token record against the generated enum is the drift tripwire: when the API adds a
 // category the tokens package doesn't know, this assignment stops compiling.
@@ -10,7 +9,7 @@ export const ITEM_CATEGORY_ICONS: Record<ItemCategory, IconName> = TOKEN_ITEM_CA
 
 // The second half of the tripwire: a concept named in tokens that nothing here resolves is a
 // compile error, not a glyph that silently fails to render.
-export const ICON_BY_NAME: Record<IconName, SvgIconComponent> = {
+export const ICON_BY_NAME: Record<IconName, typeof SvgIcon> = {
   account: Icons.AccountIcon,
   add: Icons.AddIcon,
   alert: Icons.AlertIcon,
@@ -32,13 +31,13 @@ export const ICON_BY_NAME: Record<IconName, SvgIconComponent> = {
   expand: Icons.ExpandIcon,
   filter: Icons.FilterIcon,
   group: Icons.GroupIcon,
-  heading: HeadingIcon,
+  heading: Icons.HeadingIcon,
   hotel: Icons.HotelIcon,
   inbox: Icons.InboxIcon,
   layers: Icons.LayersIcon,
   link: Icons.LinkIcon,
-  locate: LocateIcon,
-  locateFixed: LocateFixedIcon,
+  locate: Icons.LocateIcon,
+  locateFixed: Icons.LocateFixedIcon,
   locationOff: Icons.LocationOffIcon,
   lock: Icons.LockIcon,
   luggage: Icons.LuggageIcon,

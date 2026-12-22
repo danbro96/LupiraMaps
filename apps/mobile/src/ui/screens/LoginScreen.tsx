@@ -1,7 +1,8 @@
 import type { NativeStackScreenProps } from '@react-navigation/native-stack';
 import * as WebBrowser from 'expo-web-browser';
 import { StyleSheet, View } from 'react-native';
-import { ActivityIndicator, Button, Text } from 'react-native-paper';
+import { ActivityIndicator, Text } from 'react-native-paper';
+import { Button } from '@danbro96/lupira-expo-paper/components/Button';
 import { oidc } from '../../data/auth/oidc';
 import { OIDC_REDIRECT_PATH, OIDC_SCHEME, OIDC_SCOPES } from '../../data/auth/oidcConfig';
 import { logDebug } from '@danbro96/lupira-expo-diagnostics/log';
@@ -29,24 +30,18 @@ export function LoginScreen({ navigation }: NativeStackScreenProps<RootStackPara
       <Text style={styles.title}>Lupira Maps</Text>
       {status === 'ready' ? (
         <Button
-          mode="contained"
+          title="Sign in with Lupira"
           onPress={() => {
             signIn().catch(() => toastError("Couldn't sign in"));
           }}
-        >
-          Sign in with Lupira
-        </Button>
+        />
       ) : status === 'unavailable' ? (
-        <Button mode="contained" onPress={retry}>
-          Retry
-        </Button>
+        <Button title="Retry" onPress={retry} />
       ) : (
         <ActivityIndicator />
       )}
       {error ? <Text style={[styles.error, { color: c.danger }]}>{error}</Text> : null}
-      <Button mode="text" compact onPress={() => navigation.navigate('Developer')}>
-          Backend settings
-        </Button>
+      <Button title="Backend settings" variant="text" compact onPress={() => navigation.navigate('Developer')} />
     </View>
   );
 }

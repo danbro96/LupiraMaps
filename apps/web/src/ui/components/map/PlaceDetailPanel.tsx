@@ -24,10 +24,9 @@ import { CategoryIcon } from '../CategoryIcon';
 import { DrawerSection } from '../DrawerSection';
 import IconButton from '@mui/material/IconButton';
 import Box from '@mui/material/Box';
-import CloseIcon from '@mui/icons-material/Close';
+import { CloseIcon, EditIcon, PlaceIcon } from '@danbro96/lupira-web-mui/icons';
 import { displayTitle } from '@danbro96/lupira-domain-events/itemLabels';
 import { Row, RowName } from '../Rows';
-import { EditIcon, PlaceIcon } from '@danbro96/lupira-web-mui/icons';
 
 /** The ?place= / ?saved= detail pane: the place (editable), your saved label for it, containment, items, contacts;
  *  a saved spot without a place shows its coordinates and can become one. */

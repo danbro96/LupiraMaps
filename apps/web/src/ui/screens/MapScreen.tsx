@@ -9,7 +9,7 @@ import Drawer from '@mui/material/Drawer';
 import Typography from '@mui/material/Typography';
 import useMediaQuery from '@mui/material/useMediaQuery';
 import { useTheme } from '@mui/material/styles';
-import ViewListIcon from '@mui/icons-material/ViewList';
+import { EventIcon, FamilyIcon, FilterIcon, HomeIcon, ListIcon, WorkIcon } from '@danbro96/lupira-web-mui/icons';
 import type { Bbox, MapViewport } from '@danbro96/lupira-domain-places/geo';
 import { photoCellBounds } from '@lupira/maps-domain/mapFeatures';
 import type { HitAction } from '@lupira/maps-domain/mapHitLabels';
@@ -56,7 +56,6 @@ import {
   SavedPlacesLayer,
 } from '../components/map/layers';
 import { FitToData, FlyToPlace, ViewportReporter } from '../components/map/mapEffects';
-import { EventIcon, FamilyIcon, FilterIcon, HomeIcon, WorkIcon } from '@danbro96/lupira-web-mui/icons';
 import { useSnackbar } from '@danbro96/lupira-web-mui/SnackbarHost';
 
 const QUICK_PLACE_ICONS = { home: HomeIcon, work: WorkIcon, parents: FamilyIcon, event: EventIcon } as const;
@@ -372,7 +371,7 @@ export default function MapScreen() {
           variant={showIndex ? 'filled' : 'outlined'}
           color={showIndex ? 'primary' : 'default'}
           onClick={() => setParam('index', showIndex ? undefined : '1')}
-          icon={<ViewListIcon />}
+          icon={<ListIcon />}
           label="List"
           sx={showIndex ? undefined : { bgcolor: 'background.paper' }}
         />

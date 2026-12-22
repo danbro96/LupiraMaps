@@ -1,12 +1,12 @@
 import type { Map as MapLibreMap } from 'maplibre-gl';
 import { createElement, useEffect } from 'react';
 import { renderToStaticMarkup } from 'react-dom/server';
-import type { SvgIconComponent } from '@mui/icons-material';
+import type SvgIcon from '@mui/material/SvgIcon';
 import { PLACE_GLYPHS, type PlaceGlyph } from '@danbro96/lupira-domain-maps/placeGlyph';
 import { MAP_COLORS, type MapTheme } from '@danbro96/lupira-tokens-map/map';
 import * as Icons from '@danbro96/lupira-web-mui/icons';
 
-const GLYPH_ICONS: Record<PlaceGlyph, SvgIconComponent> = {
+const GLYPH_ICONS: Record<PlaceGlyph, typeof SvgIcon> = {
   home: Icons.HomeIcon,
   office: Icons.BusinessIcon,
   restaurant: Icons.RestaurantIcon,
